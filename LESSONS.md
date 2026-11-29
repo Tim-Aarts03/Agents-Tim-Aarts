@@ -490,3 +490,7 @@ remember decisions and preferences across sessions.
   1. Unverified LinkedIn leads all score 13 because every field is unknown; let the scout fill role type/country from the title, or (better) Tim pastes the full vacancy text with the link.
   2. Keuze van de maand: from ~the 20th, pick the best event of next month instead of a weak last event of this month.
   3. Refresh sources for both scouts: add policy job boards (binnenlandsbestuur.nl, Sport en Gemeenten) and script-free sport agendas (Mulier, KNVB, NOC*NSF, Topsport Amsterdam); mark the failing pages as not working in `knowledge/job_sources.md`.
+
+### 2026-11-29 — Tim's ratings for the Friday run of 27 Nov
+- Virtuagym 2 (app sales, no purpose, no office for an app), Jeugdfonds administratief medewerker 2 (admin work, even in a good domain), Feyenoord brand activatie role 2 / org 4 (dislikes marketing, likes the club), Adelaide United 1 (no emigration for an ops role). UEFA EURO Commercial Ops: skipped (commercial ops, would not move to Nyon for it, lacks 1-3 years experience, support work); number still to come.
+- Pattern confirmed: purpose beats brand. A great organisation does not rescue a sales/marketing/admin/support role, and moving abroad is only worth it for a role he really wants.
