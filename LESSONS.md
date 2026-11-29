@@ -494,3 +494,8 @@ remember decisions and preferences across sessions.
 ### 2026-11-29 — Tim's ratings for the Friday run of 27 Nov
 - Virtuagym 2 (app sales, no purpose, no office for an app), Jeugdfonds administratief medewerker 2 (admin work, even in a good domain), Feyenoord brand activatie role 2 / org 4 (dislikes marketing, likes the club), Adelaide United 1 (no emigration for an ops role). UEFA EURO Commercial Ops: skipped (commercial ops, would not move to Nyon for it, lacks 1-3 years experience, support work); number still to come.
 - Pattern confirmed: purpose beats brand. A great organisation does not rescue a sales/marketing/admin/support role, and moving abroad is only worth it for a role he really wants.
+
+### 2026-11-29 — Tim's event ratings for the Friday run of 27 Nov
+- Jong VSG at ISU EK (Heerenveen) 4 (young sport professionals, Thialf, food/drinks; only distance keeps it from a 5; Tim is doubting whether to go, status stays `proposed`). Founders Mesh 2 (no sport, founders/investors not useful now). SSIG symposium Groningen 2 (no networking, too far; would go in Haarlem/Amsterdam). VSG Experttraining 2 (for people already in the job). FC STRAAT Play-offs 2 (a tournament, not a networking event).
+- Pattern: sport + young professionals + a real networking moment is what Tim wants; distance costs a point or more; startup/investor events and events for people already in the job score low; an event page without a networking part is not a networking event.
+- Tim wants this feedback round every Friday so the scouts fit him better each week.
