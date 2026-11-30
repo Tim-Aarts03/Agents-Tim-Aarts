@@ -536,3 +536,11 @@ remember decisions and preferences across sessions.
 - Step 4 "Op maat" → "Uitvoering" (Tim).
 - Ring exit (Tim: rings stopped halfway): they faded out over 1.4 s and the next screen covered them at 0.9 s, so they vanished mid-move. Now they travel 420 SVG units (~2000 px) in 1.5 s, stay fully visible while moving, fade only at 1.3 s when already off-screen; next screen starts at 1.0 s. Measured in the in-app browser at 1440 px: both rings off-screen by ~0.75 s.
 - Lesson: headless Chrome with `--virtual-time-budget` does NOT advance CSS transitions (currentTime stays 0), so it cannot verify transition timing. Measure in the in-app browser instead: toggle the class by hand and sample `getBoundingClientRect()` over time (works without the funnel being active).
+
+### 2026-11-30 — Week-2 review (24–30 Nov)
+- Week without new agents kept. ~48 commits, almost all website (Tim's chosen focus); 216 tests pass.
+- Career loop works: Friday run automated, Tim rated all 5 vacancies and 5 events with reasons (pattern: purpose beats brand; sport + young professionals + real networking). Visma sent. No event attended in November (goal 1/month missed; Jong VSG 8 Jan is the candidate).
+- Mail: promo drafts on 18 and 25 Nov, but Tim edited the second → promotion is NOT ready for auto-send yet. Reminder: 23 Nov OK; 30 Nov still to confirm by Tim before proposing phase 2.
+- Invest: crypto watch recorded only 38 of 168 hours (Mac asleep/closed); the >24h alert never fired because gaps were shorter. Pot -5.6% vs market -7.5%. Max should have flagged the missed hours in the Thursday analysis.
+- Website: big steps (hero, funnel, steps, contact, SEO, pruim), but several reversals in one week (red approved 24 Nov → pruim 30 Nov; e-mail hidden → public; band and "Wie ben ik" removed). Advice: let pruim settle a few days before anything is printed/ordered; brandbook still red.
+- Open proposals still waiting for Tim: Visma/elite-sport bonus, 3 Friday proposals of 20 Nov, 3 of 27 Nov.
