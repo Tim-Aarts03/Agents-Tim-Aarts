@@ -85,7 +85,7 @@
     header.top { position: absolute; inset: 0 0 auto 0; z-index: 2; }
     .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 120px 0 150px; overflow: hidden; }
     .hero .wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
-    .hero-mark { position: absolute; left: 50%; top: 50%; width: min(118vw, 1180px); height: auto; transform: translate(-50%, -52%); color: rgba(243, 239, 232, .16); z-index: 0; pointer-events: none; }
+    .hero-mark { position: absolute; left: 50%; top: 50%; width: min(118vw, 1180px); height: auto; transform: translate(-50%, -52%); color: rgba(243, 239, 232, .16); z-index: 0; pointer-events: none; overflow: visible; }
     .hero-mark .lens-g { opacity: .22; }
     .hero .kicker { font-size: 12px; letter-spacing: .22em; margin: 0 0 26px; color: rgba(243, 239, 232, .7); }
     /* Tim chose the semi-bold headline after a before/after comparison (2026-11-25). */
@@ -210,10 +210,10 @@
     :root { --ease-io: cubic-bezier(0.7, 0, 0.2, 1); }
     .hero-mark .ring, .hero-mark .lens-wrap { transform-box: fill-box; transform-origin: center; transition: transform 1.9s cubic-bezier(.5, 0, .2, 1), opacity 1.4s var(--ease-io); }
     .cover.leaving .lens-wrap { transform: scaleX(0); opacity: 0; transition-duration: .7s; }
-    /* Same growth and tempo as before, but the rings travel all the way out: the left ring leaves through the left edge,
-       the right ring through the right edge (Tim, 2026-11-30). They stay visible while moving and only fade once
-       off-screen. 420 SVG units (~4.9 px each) clears screens up to ~2500 px wide. The next screen may rise meanwhile. */
-    .cover.leaving .ring-l, .cover.leaving .ring-r { opacity: 0; transition: transform 1.9s cubic-bezier(.5, 0, .2, 1), opacity .3s linear 1.7s; }
+    /* Same growth, tempo and fade as before, but the rings travel all the way out: the left ring leaves through the left
+       edge, the right ring through the right edge, cut only by the screen edge (Tim, 2026-11-30). 420 SVG units
+       (~4.9 px each) clears screens up to ~2500 px wide. The next screen may rise meanwhile. */
+    .cover.leaving .ring-l, .cover.leaving .ring-r { opacity: 0; }
     .cover.leaving .ring-l { transform: translateX(-420px) scale(2.6); }
     .cover.leaving .ring-r { transform: translateX(420px) scale(2.6); }
     .hero > .wrap, .hero .scroll-cue { transition: opacity .7s var(--ease-io), transform .9s var(--ease-io); }
