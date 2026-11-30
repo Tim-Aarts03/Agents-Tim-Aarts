@@ -19,7 +19,7 @@ Search only public pages. Never log in or scrape LinkedIn. Never propose organis
 | Gemeente Zaanstad | https://werkenbij.zaanstad.nl/ | policy / project roles only, NOT buurtsportcoach |
 | VU Amsterdam | https://werkenbij.vu.nl/ | movement science research support |
 | **UEFA** (dream: UEFA Foundation) | https://www.uefa.com/insideuefa/careers/job-opportunities/ | works via WebFetch (not via curl); vacancies open on emp.jobylon.com |
-| **Adidas** (dream) | https://careers.adidas-group.com/ | |
+| **Adidas** (dream) | https://jobs.adidas-group.com/search/?locationsearch=Amsterdam | Amsterdam search (checked 2026-11-30); general site https://careers.adidas-group.com/ |
 | Nike | https://careers.nike.com/ | |
 
 ## Employers without a working vacancy page yet
@@ -38,12 +38,22 @@ Traineeships are hard to find by searching. Check these pages every run; when a 
 | Provincie Noord-Holland | https://www.noord-holland.nl/Over_de_provincie/Werken_voor_Noord_Holland | unknown |
 | NOC*NSF | https://www.nocnsf.nl/vacatures | unknown |
 
+## Policy job boards (added 2026-11-30, Tim approved)
+| Board | URL | Note |
+|---|---|---|
+| Binnenlands Bestuur | https://www.binnenlandsbestuur.nl/vacatures | works (2026-11-30); the sport filter (`?vakgebied=sport`) is ignored, so scan the list for sport/bewegen/gezondheid/beleid roles |
+
 ## Job sites
 - indeed.nl: search results pages only (individual job pages return 401; never use a link you did not see).
 - nationalevacaturebank.nl, sector-specific boards.
 
 ## Not working (2026-11-18)
 - werkzoeken.nl (403), jobbird (redirects to other vacancies), magnet.me vacancies older than a few weeks (410), consultancy.nl/traineeships (nothing usable).
+- sportengemeenten.nl/vacatures/ and /vacaturebank/ (404, 2026-11-30): VSG has no public vacancy page; its agenda works (see event_sources.md).
+
+## Blocks automated visits (works for Tim in a browser)
+- Feyenoord vacatures (403 for bots, 2026-11-30): the page is fine, but the scout cannot read it. For Feyenoord leads Tim pastes the vacancy text.
+- Pro League: proleague.be/jobs was a guessed URL (404); the real vacancy page is unknown. KNVB, Krajicek and VU pages work (checked 2026-11-30).
 
 ## LinkedIn
 - Tim sets up LinkedIn job alerts (e.g. "traineeship sport", "beleid sport", "fondsenwerving") and pastes or forwards relevant vacancies into the chat.
