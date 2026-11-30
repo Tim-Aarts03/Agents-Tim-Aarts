@@ -492,7 +492,7 @@ remember decisions and preferences across sessions.
   3. Refresh sources for both scouts: add policy job boards (binnenlandsbestuur.nl, Sport en Gemeenten) and script-free sport agendas (Mulier, KNVB, NOC*NSF, Topsport Amsterdam); mark the failing pages as not working in `knowledge/job_sources.md`.
 
 ### 2026-11-29 — Tim's ratings for the Friday run of 27 Nov
-- Virtuagym 2 (app sales, no purpose, no office for an app), Jeugdfonds administratief medewerker 2 (admin work, even in a good domain), Feyenoord brand activatie role 2 / org 4 (dislikes marketing, likes the club), Adelaide United 1 (no emigration for an ops role). UEFA EURO Commercial Ops: skipped (commercial ops, would not move to Nyon for it, lacks 1-3 years experience, support work); number still to come.
+- Virtuagym 2 (app sales, no purpose, no office for an app), Jeugdfonds administratief medewerker 2 (admin work, even in a good domain), Feyenoord brand activatie role 2 / org 4 (dislikes marketing, likes the club), Adelaide United 1 (no emigration for an ops role). UEFA EURO Commercial Ops: role 2-3 (logged as 2), org 4 (commercial ops, support work, lacks 1-3 years experience, travel/feasibility of Nyon). Tim added (30 Nov): working in another country is attractive in itself; the problem is the role, not abroad.
 - Pattern confirmed: purpose beats brand. A great organisation does not rescue a sales/marketing/admin/support role, and moving abroad is only worth it for a role he really wants.
 
 ### 2026-11-29 — Tim's event ratings for the Friday run of 27 Nov
