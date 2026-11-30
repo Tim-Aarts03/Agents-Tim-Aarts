@@ -526,3 +526,8 @@ remember decisions and preferences across sessions.
 - Bug: "Terug" did nothing on the benefits screen. The button relied only on `history.back()`, which some viewers refuse (the app preview logs "Not allowed to navigate top frame"). Now `goBack()` tries history and falls back to stepping back directly after 350 ms; all history calls are wrapped in try/catch. Tested headless with working and with deliberately blocked history.
 - Also: no focus ring on the funnel headings that receive focus after each step (they are not controls).
 - Lesson: navigation must never depend on a browser feature that can be refused; always have a direct fallback.
+
+### 2026-11-30 — Website: technical SEO basis
+- Tim asked for SEO/SEA advice (given in chat: domain + Search Console first, Google Business Profile, technical basis, keywords verified later with Keyword Planner/Search Console, local links, SEA only after ~2 months live and only with Tim's budget decision) and then approved building the free technical basis.
+- Built: title "Beweegsessies voor medewerkers in Haarlem | T.A Vitality" (≤60), meta description (≤160, both enforced by the tool), Open Graph tags, theme-color, schema.org ProfessionalService JSON-LD (only facts visible on the page: name, slogan, phone, e-mail, founder, area Haarlem). `site_url` in `site/config.json` is empty until there is a domain; once set, the build adds canonical + og:url + url and writes `robots.txt` and `sitemap.xml`.
+- Still missing until the domain exists: og:image (needs an absolute URL), Search Console, Google Business Profile (Tim creates it himself).

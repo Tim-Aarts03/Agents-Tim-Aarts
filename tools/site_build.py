@@ -66,6 +66,13 @@ class SiteConfig(BaseModel):
     # Teaser clock in the hero (Tim, 2026-11-30): counts down from this date to the same date N years later.
     countdown_start: date | None = None
     countdown_years: int = 10
+    # Search engines (Tim, 2026-11-30). site_url stays empty until there is a domain; URL-based tags are skipped then.
+    seo_title: str = "Beweegsessies voor medewerkers in Haarlem | T.A Vitality"
+    seo_description: str = (
+        "Eén vaste beweegsessie per week voor uw medewerkers, op uw eigen locatie in de regio Haarlem. "
+        "Voor elk niveau. Plan een kennismaking met T.A Vitality."
+    )
+    site_url: str = ""
 
 
 class Contact(BaseModel):
@@ -171,6 +178,50 @@ def contrast(hex_a: str, hex_b: str) -> float:
     return (hi + 0.05) / (lo + 0.05)
 
 
+SEO_TITLE_MAX = 60
+SEO_DESCRIPTION_MAX = 160
+
+
+def seo_jsonld(config: SiteConfig, contact: Contact) -> str:
+    """Business facts Google can read; only facts that are also visible on the page."""
+    data: dict = {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "T.A Vitality",
+        "description": config.seo_description,
+        "slogan": "werk in beweging.",
+        "telephone": contact.phone,
+        "email": contact.email,
+        "founder": {"@type": "Person", "name": "Tim Aarts"},
+        "areaServed": {"@type": "City", "name": "Haarlem"},
+        "knowsLanguage": "nl",
+    }
+    if config.site_url:
+        data["url"] = config.site_url.rstrip("/") + "/"
+    # "</" inside a script block would end it early.
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
+def seo_url_tags(config: SiteConfig) -> str:
+    if not config.site_url:
+        return ""
+    url = html.escape(config.site_url.rstrip("/") + "/")
+    return f'<link rel="canonical" href="{url}">\n  <meta property="og:url" content="{url}">'
+
+
+def robots_txt(site_url: str) -> str:
+    return f"User-agent: *\nAllow: /\n\nSitemap: {site_url.rstrip('/')}/sitemap.xml\n"
+
+
+def sitemap_xml(site_url: str, lastmod: date) -> str:
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"  <url><loc>{html.escape(site_url.rstrip('/'))}/</loc><lastmod>{lastmod.isoformat()}</lastmod></url>\n"
+        "</urlset>\n"
+    )
+
+
 def countdown_target(start: date, years: int) -> str:
     """Midnight in Amsterdam, `years` after `start`, as ISO 8601 with the correct CET/CEST offset."""
     try:
@@ -196,8 +247,16 @@ def render(template: str, config: SiteConfig, contact: Contact) -> str:
     for name, value in config.colors.model_dump().items():
         if value and not HEX_COLOR.match(value):
             raise ValueError(f"Colour '{name}' must look like #1a2b3c, got {value!r}")
+    if len(config.seo_title) > SEO_TITLE_MAX:
+        raise ValueError(f"seo_title is {len(config.seo_title)} characters; Google shows about {SEO_TITLE_MAX}")
+    if len(config.seo_description) > SEO_DESCRIPTION_MAX:
+        raise ValueError(f"seo_description is {len(config.seo_description)} characters; max {SEO_DESCRIPTION_MAX}")
     colors = config.colors
     values = {
+        "SEO_TITLE": html.escape(config.seo_title),
+        "SEO_DESCRIPTION": html.escape(config.seo_description),
+        "SEO_URL_TAGS": seo_url_tags(config),
+        "SEO_JSONLD": seo_jsonld(config, contact),
         "COLOR_PRIMARY": colors.primary,
         "COLOR_PRIMARY_HEX": colors.primary.lstrip("#"),
         "COLOR_PRIMARY_DARK": colors.primary_dark or darken(colors.primary),
@@ -255,6 +314,9 @@ def main() -> int:
         if photo.src:
             OUT_PHOTO_DIR.mkdir(parents=True, exist_ok=True)
             shutil.copy2(PHOTO_DIR / photo.src, OUT_PHOTO_DIR / photo.src)
+    if config.site_url and not args.variant:
+        (out_file.parent / "robots.txt").write_text(robots_txt(config.site_url), encoding="utf-8")
+        (out_file.parent / "sitemap.xml").write_text(sitemap_xml(config.site_url, date.today()), encoding="utf-8")
     print(out_file)
     return 0
 

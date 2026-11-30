@@ -179,3 +179,33 @@ def test_colour_variants_are_readable_and_derive_shades():
         assert "#A3302B" not in page.upper().replace("%23", "#"), name
     with pytest.raises(ValueError):
         apply_variant(base, {"primary": "#F0C000"})
+
+
+def test_seo_tags_and_business_facts():
+    import json as _json
+
+    page = render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS), CONTACT)
+    assert "<title>Beweegsessies voor medewerkers in Haarlem | T.A Vitality</title>" in page
+    assert '<meta property="og:title"' in page and '<meta name="description"' in page
+    data = _json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1))
+    assert data["telephone"] == CONTACT.phone and data["areaServed"]["name"] == "Haarlem"
+    # No domain yet: no canonical, og:url or url in the business data.
+    assert "canonical" not in page and "og:url" not in page and "url" not in data
+
+
+def test_seo_url_tags_and_sitemap_once_there_is_a_domain():
+    from datetime import date
+
+    from tools.site_build import robots_txt, sitemap_xml
+
+    page = render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS, site_url="https://example.nl"), CONTACT)
+    assert '<link rel="canonical" href="https://example.nl/">' in page
+    assert "Sitemap: https://example.nl/sitemap.xml" in robots_txt("https://example.nl/")
+    assert "<loc>https://example.nl/</loc><lastmod>2026-11-30</lastmod>" in sitemap_xml("https://example.nl", date(2026, 11, 30))
+
+
+def test_seo_texts_fit_in_google_results():
+    with pytest.raises(ValueError):
+        render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS, seo_title="x" * 61), CONTACT)
+    with pytest.raises(ValueError):
+        render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS, seo_description="x" * 161), CONTACT)
