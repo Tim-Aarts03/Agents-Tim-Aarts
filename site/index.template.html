@@ -123,6 +123,8 @@
     a:focus-visible { outline: 2px solid var(--kalk); outline-offset: 4px; border-radius: 999px; }
     main a:focus-visible, footer a:focus-visible { outline-color: var(--rood); }
     .cover a:focus-visible, .contact a:focus-visible { outline-color: var(--kalk); }
+    /* Headings get focus after each funnel step for screen readers; they are not controls, so no ring. */
+    .screen h1[tabindex="-1"]:focus, .screen h2[tabindex="-1"]:focus { outline: none; }
     .top a.small { padding: 12px 4px; }
     .hero p.lead { text-wrap: balance; }
     .hero .btn.primary { box-shadow: 0 0 0 1px rgba(243, 239, 232, .18); }
@@ -491,7 +493,8 @@
         if (busy || to === cur || to < 0 || to >= screens.length) return;
         busy = true;
         var from = screens[cur].el, next = screens[to].el, dir = to > cur ? 1 : -1;
-        if (!opts.fromHistory) history.pushState({ i: to }, "", "#" + (next.id || "stap-" + to));
+        // History is a nice-to-have: some viewers (app previews, file pages) refuse it, navigation must still work.
+        if (!opts.fromHistory) { try { history.pushState({ i: to }, "", "#" + (next.id || "stap-" + to)); } catch (err) {} }
         from.setAttribute("inert", "");
         if (reduce) theme(to);
         if (reduce) {
@@ -530,13 +533,28 @@
         if (!el.classList || !el.classList.contains("screen")) return;
         header.style.background = el.scrollTop > 8 ? getComputedStyle(el).backgroundColor : "";
       }, true);
+      // "Terug": use browser history when it works, otherwise step back directly (Tim, 2026-11-30: Terug did nothing).
+      function goBack() {
+        if (cur === 0 || busy) return;
+        var target = cur - 1, popped = false;
+        function onPop() { popped = true; }
+        window.addEventListener("popstate", onPop);
+        try { history.back(); } catch (err) {}
+        window.setTimeout(function () {
+          window.removeEventListener("popstate", onPop);
+          if (!popped && cur !== target) {
+            go(target, { fromHistory: true });
+            try { history.replaceState({ i: target }, "", "#" + (screens[target].el.id || "stap-" + target)); } catch (err) {}
+          }
+        }, 350);
+      }
       document.addEventListener("click", function (e) {
         var t = e.target.closest("[data-next], a[href='#contact'], a[href='#aanbod'], a.logo, .back");
         if (!t) return;
         e.preventDefault();
         var r = t.getBoundingClientRect();
         var pos = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        if (t.classList.contains("back")) { history.back(); return; }
+        if (t.classList.contains("back")) { goBack(); return; }
         if (t.classList.contains("logo")) { go(0); return; }
         if (t.matches("a[href='#contact']")) { go(screens.length - 1, pos); return; }
         if (cur === 0) { pos = { x: window.innerWidth / 2, y: window.innerHeight * 0.48 }; }
@@ -549,9 +567,9 @@
       document.addEventListener("keydown", function (e) {
         if (e.target.closest && e.target.closest("button, a, input, textarea")) return;
         if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(cur + 1); }
-        if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); history.back(); }
+        if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); goBack(); }
       });
-      history.replaceState({ i: 0 }, "", location.pathname);
+      try { history.replaceState({ i: 0 }, "", location.pathname); } catch (err) {}
     })();
   </script>
 </body>

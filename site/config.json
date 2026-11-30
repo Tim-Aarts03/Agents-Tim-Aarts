@@ -2,12 +2,12 @@
   "form_url": "",
   "booking_url": "",
   "colors": {
-    "primary": "#A3302B",
+    "primary": "#6E2F5B",
     "accent": "#1D1C1A",
     "background": "#F3EFE8",
     "text": "#1D1C1A",
-    "primary_dark": "#8E2925",
-    "tint": "#E8CFC4"
+    "primary_dark": "#60294F",
+    "tint": "#D8C9CC"
   },
   "photo_placeholders": true,
   "photos": {

@@ -519,3 +519,10 @@ remember decisions and preferences across sessions.
 - Clock moved: hero clock now centred between the buttons and the scroll-cue line (hero bottom padding 150 px to make room); a second clock on the contact screen between the e-mail/phone line and the footer. One script ticks both.
 - Colour test (Tim: try 3 concept colours incl. a green and a blue): `site/color_variants.json` (groen #2F6B4F, blauw #2A4FA0, pruim #6E2F5B) → `.venv/bin/python -m tools.site_build --variant <name>` → `output/site/kleur_<name>.html`. Only the primary (red) is swapped; hover shade and kicker tint are derived in Python, favicon follows. The tool refuses a primary with <4.5:1 contrast for button text. Real site stays red; brand.md unchanged. Comparison: `output/site/vergelijking/kleuren_naast_elkaar_2026-11-30.png`.
 - Interpretation flagged to Tim: "3 colours, with a green and a blue" read as 3 in total (third = pruim); 5 is one config line away.
+
+### 2026-11-30 — Pruim is the brand colour; Terug fixed
+- Tim chose pruim (#6E2F5B) over red: "wat een geweldige kleur". Applied to `site/config.json` (hover #60294F, blos tint #D8C9CC, both derived in Python), `knowledge/brand.md` (table, contrast, ratios, logo rules) and all logo SVGs; `eenkleur-rood` files renamed to `eenkleur-pruim`. Red logos archived in `knowledge/brand/archief/rood_tot_2026-11-30/`. Brandbook HTML in `output/brand/` still shows red (not updated).
+- Pruim on inkt is only 1.8:1 → on dark backgrounds the dot/lens are decoration only; text and logo lines stay kalk.
+- Bug: "Terug" did nothing on the benefits screen. The button relied only on `history.back()`, which some viewers refuse (the app preview logs "Not allowed to navigate top frame"). Now `goBack()` tries history and falls back to stepping back directly after 350 ms; all history calls are wrapped in try/catch. Tested headless with working and with deliberately blocked history.
+- Also: no focus ring on the funnel headings that receive focus after each step (they are not controls).
+- Lesson: navigation must never depend on a browser feature that can be refused; always have a direct fallback.

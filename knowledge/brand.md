@@ -17,33 +17,34 @@ Work and life are merging. Good employers take care of their people, and movemen
 - **Slogan:** "werk in beweging." — lowercase, always with the dot. Next to/under the logo, website closer, presentations. Never on clothing.
 
 ## Logo (concept B)
-- Two overlapping circles = work and life; the red lens where they overlap = T.A Vitality.
+- Two overlapping circles = work and life; the pruim lens where they overlap = T.A Vitality.
 - Geometry: radius 7x, stroke 1x, centre distance 8x (SVG: r 28, stroke 4, centres 32 apart). Lens always filled.
 - Clear space: one circle radius around the logo. Minimum size: 16 px screen, 12 mm print, 25 mm embroidery.
-- Files: `symbool_*` (symbol only), `logo_*` (symbol + wordmark), `logo-slogan_*`; colourways `kleur-op-licht`, `kleur-op-donker`, `eenkleur-inkt`, `eenkleur-wit`, `eenkleur-rood`.
+- Files: `symbool_*` (symbol only), `logo_*` (symbol + wordmark), `logo-slogan_*`; colourways `kleur-op-licht`, `kleur-op-donker`, `eenkleur-inkt`, `eenkleur-wit`, `eenkleur-pruim` (red versions until 2026-11-30 in `knowledge/brand/archief/rood_tot_2026-11-30/`).
 - Wordmark uses live text (Inter Tight).
-- Wordmark dot: red on light backgrounds; kalk/white on dark backgrounds, because red on inkt (2.4:1) makes the dot disappear (Tim, 2026-11-25). The red lens in the symbol stays red on dark. Before sending files to a printer or embroiderer, the text must be converted to outlines.
-- Don't: rotate, stretch, add shadow/gradient, recolour the lens (only red, white or ink), fill the circles, add a third circle.
+- Wordmark dot: pruim on light backgrounds; kalk/white on dark backgrounds, because pruim on inkt (1.8:1) makes the dot disappear (rule from Tim, 2026-11-25). The pruim lens in the symbol stays pruim on dark. Before sending files to a printer or embroiderer, the text must be converted to outlines.
+- Don't: rotate, stretch, add shadow/gradient, recolour the lens (only pruim, white or ink), fill the circles, add a third circle.
 
 ## Colours
 | Name | Hex | RGB | CMYK (approx.) | Use |
 |---|---|---|---|---|
-| Vitality-rood | #A3302B | 163 48 43 | 0 71 74 36 | accent: lens, dot, buttons |
+| Vitality-pruim | #6E2F5B | 110 47 91 | 0 57 17 57 | accent: lens, dot, buttons (Tim, 2026-11-30; was Vitality-rood #A3302B) |
+| Pruim-donker | #60294F | 96 41 79 | 0 57 18 62 | button hover |
 | Inkt | #1D1C1A | 29 28 26 | 0 3 10 89 | text, clothing |
 | Kalk | #F3EFE8 | 243 239 232 | 0 2 5 5 | background, logo on dark |
 | Steen | #6B655C | 107 101 92 | 0 6 14 58 | captions, lines |
-| Blos | #E8CFC4 | 232 207 196 | 0 11 16 9 | soft surfaces, labels |
+| Blos | #D8C9CC | 216 201 204 | 0 7 6 15 | soft surfaces, labels (20% pruim in kalk; was #E8CFC4 with red) |
 
-- Ratio: kalk ±60%, inkt ±25%, rood ±10%, blos ±5%.
-- Contrast (WCAG): inkt on kalk 14.9, rood on kalk 6.1, steen on kalk 5.0. Rood on inkt is only 2.4 → on dark backgrounds use kalk for text and logo lines (the red lens may stay).
-- CMYK values are calculated approximations; the printer/embroiderer matches #A3302B on a proof.
+- Ratio: kalk ±60%, inkt ±25%, pruim ±10%, blos ±5%.
+- Contrast (WCAG): inkt on kalk 14.9, pruim on kalk 8.3, white on pruim 9.5, steen on kalk 5.0. Pruim on inkt is only 1.8 → on dark backgrounds use kalk for text and logo lines (the pruim lens and the headline dot may stay as decoration).
+- CMYK values are calculated approximations; the printer/embroiderer matches #6E2F5B on a proof.
 
 ## Typography
 - **Inter Tight** (Google Fonts, free) for headings and the wordmark: weight 600, slightly tight letter-spacing.
 - **Inter** for body text, forms and buttons: weight 400/500.
 
 ## Graphic language
-- Calm, timeless, product-design feel: lots of space, white cards with rounded corners (~18 px) on a kalk background, one red accent.
+- Calm, timeless, product-design feel: lots of space, white cards with rounded corners (~18 px) on a kalk background, one pruim accent.
 - Avoid: exuberant, gold, high-end luxury, gym/muscle imagery, gradients, emoji, shouting capitals, stock photos of smiling people in sportswear.
 
 ## Tone of voice
@@ -53,13 +54,13 @@ Businesslike, direct, honest. Address the client as **u**. Short sentences, most
 
 ## Clothing
 - Clean, one colour, only the symbol, small on the back (centred, 4 cm below the collar, 6–8 cm wide). Front stays empty.
-- Base colour ink; red only for one standout piece (e.g. hoodie). Logo white on ink/red, or ink on white.
+- Base colour ink; pruim only for one standout piece (e.g. hoodie). Logo white on ink/pruim, or ink on white.
 - Never: slogan, large name, numbers, other logos.
 
 ## Website
-- Kalk background, white cards, inkt text, red primary button; secondary button with red or inkt outline.
-- Photos later: real sessions only, may be cropped in the lens shape. Favicon: kalk symbol on red.
-- Accents on the site (Tim, 2026-11-25): the benefits block sits on the normal kalk ground (blos tried and reverted the same day), followed by ONE full red band with one line in kalk ("Werk is meer dan een salaris halen."). Red stays an accent: at most one red band per page for now.
+- Kalk background, white cards, inkt text, pruim primary button; secondary button with pruim or inkt outline.
+- Photos later: real sessions only, may be cropped in the lens shape. Favicon: kalk symbol on pruim.
+- Accents on the site (Tim, 2026-11-25): the benefits block sits on the normal kalk ground (blos tried and reverted the same day), followed by ONE full red band with one line in kalk ("Werk is meer dan een salaris halen."); that band was removed on 2026-11-30. The accent colour stays an accent: at most one full accent band per page.
 - Photo slots (2026-11-25): one photo per benefit row (`gains_1..3` in `site/config.json`, files in git-ignored `site/photos/`, alt text required). Only photos of participants who gave consent. Turn `photo_placeholders` off before going live.
 
 ### Website direction (Tim, 2026-11-25)
