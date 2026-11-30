@@ -9,13 +9,15 @@ from tools.site_build import (
     SiteConfig,
     cta_buttons,
     phone_link,
+    mail_link,
+    read_email,
     read_kvk,
     read_phone,
     render,
 )
 
 COLORS = Colors(primary="#111111", accent="#222222", background="#333333", text="#444444")
-CONTACT = Contact(phone="06 12 34 56 78", kvk="12345678")
+CONTACT = Contact(phone="06 12 34 56 78", kvk="12345678", email="test@example.com")
 
 
 def test_phone_link_keeps_only_digits():
@@ -53,14 +55,32 @@ def test_real_template_renders_completely():
     assert "#111111" in page
 
 
-def test_site_never_names_client_or_email():
-    # Tim's rules: no client names, no e-mail address, no prices on the site.
+def test_site_never_names_client_or_prices():
+    # Tim's rules: no client names and no prices on the site.
     page = render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS), CONTACT).lower()
     assert "jacob" not in page
-    # A bare "@" is allowed (CSS @media, font URLs); an e-mail address is not.
-    assert not re.search(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", page)
-    assert "mailto:" not in page
     assert "€" not in page
+
+
+def test_only_tims_own_email_is_on_the_site():
+    # Tim (2026-11-30): his own address is public so employers can mail; no other address may appear.
+    page = render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS), CONTACT)
+    found = set(re.findall(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", page))
+    assert found == {"test@example.com"}
+    assert 'href="mailto:test@example.com?subject=Kennismaking%20T.A%20Vitality"' in page
+
+
+def test_read_email_and_mail_link():
+    assert read_email("- Telefoon: 06\n- E-mail: a.b@example.com\n") == "a.b@example.com"
+    with pytest.raises(ValueError):
+        read_email("- Telefoon: 06")
+    assert mail_link("a@b.nl").startswith("mailto:a@b.nl?subject=")
+
+
+def test_about_block_is_gone():
+    # Tim (2026-11-30): "Wie ben ik" removed until he knows what he wants there.
+    page = render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS), CONTACT)
+    assert "Wie ben ik" not in page and 'class="about"' not in page
 
 
 def test_invalid_colour_is_rejected():

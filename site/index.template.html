@@ -49,21 +49,16 @@
     .cover .btn.secondary, .contact .btn.secondary { color: var(--kalk); border-color: var(--kalk); }
 
     section { padding: 88px 0; }
-    .tag { display: inline-block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--blos); color: var(--inkt); margin-bottom: 14px; }
     h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; margin: 0 0 32px; }
     .lens { display: block; width: 46px; height: auto; margin-bottom: 14px; color: var(--inkt); }
 
-    .about .wrap { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; align-items: start; }
-    .about p { margin: 0; max-width: 60ch; }
-    .about .mark { color: var(--inkt); }
-    .about .mark svg { width: 100%; max-width: 280px; height: auto; }
 
     .contact { background: var(--inkt); color: var(--kalk); text-align: center; }
     .contact h2 { font-size: clamp(36px, 5vw, 56px); }
     .contact p { color: #CFC9BF; max-width: 48ch; margin: 0 auto 32px; }
     .contact .btns { justify-content: center; }
     .contact .phone { margin: 28px auto 0; font-size: 18px; }
-    .contact .phone a { color: var(--kalk); font-weight: 600; }
+    .contact .phone a { color: var(--kalk); font-weight: 600; white-space: nowrap; }
 
     footer { padding: 32px 0 40px; font-size: 15px; color: var(--steen); }
     footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
@@ -74,8 +69,6 @@
       .wrap { padding: 0 20px; }
       .hero { padding: 48px 0 64px; }
       section { padding: 64px 0; }
-      .about .wrap { grid-template-columns: 1fr; gap: 24px; }
-      .about .mark svg { max-width: 160px; }
       .logo svg { height: 32px; }
     }
     /* Hero, round 1 (direction: moooi.com) — full screen, centred, light headline, slow motion */
@@ -256,7 +249,6 @@
     .band .next .btn.go:hover { background: var(--wit); border-color: var(--wit); }
     .band .next { margin-top: 40px; }
     .band .next .btn { margin-top: 0; }
-    .about .next { grid-column: 2; margin-top: 40px; }
     .back { position: fixed; left: 28px; bottom: 26px; z-index: 10; background: none; border: 0; padding: 12px 4px; font: inherit; font-size: 15px; color: var(--steen); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .8s var(--ease-io), color .5s; }
     .funnel.can-back .back { opacity: .8; pointer-events: auto; }
     .back:hover { opacity: 1; color: var(--inkt); }
@@ -393,26 +385,15 @@
       </div>
     </section>
 
-    <section class="about" style="background:var(--wit)">
-      <div class="wrap">
-        <div class="mark"><svg viewBox="0 0 120 80"><use href="#sym"/></svg></div>
-        <div>
-          <span class="tag">Wie ben ik</span>
-          <h2>Tim Aarts<span class="dot">.</span></h2>
-          <p>Ik ben Tim Aarts, oprichter van T.A Vitality. Ik heb de bachelor Sport, Management en Ondernemen afgerond aan de Hogeschool van Amsterdam en ben gecertificeerd personal trainer. Sinds juni 2026 geef ik wekelijks beweegsessies voor medewerkers in de regio Haarlem.</p>
-          <p class="muted" style="margin-top:16px">Werk en leven komen steeds dichter bij elkaar. Daarom geloof ik dat bewegen bij het werk hoort: zo gaan mensen met een goed gevoel naar hun werk.</p>
-        </div>
-      </div>
-    </section>
-
     <section class="contact" id="contact">
       <div class="wrap">
         <h2>Kennismaken<span class="dot">?</span></h2>
-        <p>Plan een kennismaking of bel direct. Ik neem zo snel mogelijk contact met u op.</p>
+        <p>Plan een kennismaking: mail of bel direct. Ik neem zo snel mogelijk contact met u op.</p>
         <div class="btns">
-          {{CTA_BUTTONS}}
+          <a class="btn primary" href="{{MAIL_LINK}}">Mail mij</a>
+          <a class="btn secondary" href="tel:{{PHONE_LINK}}">Bel direct</a>
         </div>
-        <p class="phone">Of bel: <a href="tel:{{PHONE_LINK}}">{{PHONE}}</a></p>
+        <p class="phone"><a href="{{MAIL_LINK}}">{{EMAIL}}</a><span class="sep"> · </span><a href="tel:{{PHONE_LINK}}">{{PHONE}}</a></p>
       </div>
     </section>
   </main>
@@ -454,14 +435,13 @@
         { el: document.querySelector(".cover"), theme: "dark", next: "Ontdek wat het oplevert" },
         { el: document.querySelector(".gains"), theme: "light", next: "Verder" },
         { el: document.querySelector(".band"), theme: "red", next: "Hoe werkt het?" },
-        { el: document.querySelector(".steps"), theme: "light", next: "Wie ben ik?" },
-        { el: document.querySelector(".about"), theme: "light", next: "Kennismaken" },
+        { el: document.querySelector(".steps"), theme: "light", next: "Kennismaken" },
         { el: document.querySelector(".contact"), theme: "dark", next: null }
       ];
       root.classList.add("funnel");
       var header = document.querySelector("header.top");
       var footer = document.querySelector("footer");
-      screens[5].el.appendChild(footer);
+      screens[screens.length - 1].el.appendChild(footer);
       var bar = document.createElement("div"); bar.className = "funnel-progress"; document.body.appendChild(bar);
       var back = document.createElement("button"); back.className = "back"; back.type = "button"; back.textContent = "Terug"; document.body.appendChild(back);
 
@@ -481,7 +461,7 @@
           btns.insertBefore(go, btns.firstChild);
           return;
         }
-        var kids = Array.prototype.slice.call(s.el.querySelectorAll(".wrap > *, .gains-list > li, .steps li, .about .wrap > div > *"));
+        var kids = Array.prototype.slice.call(s.el.querySelectorAll(".wrap > *, .gains-list > li, .steps li"));
         kids.forEach(function (k, n) { k.classList.add("st"); k.style.setProperty("--i", n); });
         if (s.next) {
           var next = document.createElement("div"); next.className = "next st"; next.style.setProperty("--i", kids.length);
@@ -492,7 +472,7 @@
             var kenn = s.el.querySelector(".wrap > a.btn");
             next.appendChild(kenn);
           }
-          (s.el.classList.contains("about") ? s.el.querySelector(".wrap") : wrap).appendChild(next);
+          wrap.appendChild(next);
         }
       });
 

@@ -13,6 +13,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 from pydantic import BaseModel, Field
 
@@ -28,6 +29,7 @@ OUT_PHOTO_DIR = OUT_FILE.parent / "photos"
 
 PLACEHOLDER = re.compile(r"\{\{[A-Z_0-9]+\}\}")
 PHOTO_SLOT = re.compile(r"\{\{PHOTO_([A-Z0-9_]+)\}\}")
+MAIL_SUBJECT = "Kennismaking T.A Vitality"
 HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
@@ -59,6 +61,7 @@ class SiteConfig(BaseModel):
 class Contact(BaseModel):
     phone: str
     kvk: str
+    email: str
 
 
 def read_phone(contact_md: str) -> str:
@@ -66,6 +69,18 @@ def read_phone(contact_md: str) -> str:
     if not match or not match.group(1).strip():
         raise ValueError("No phone number found in private_contact.md")
     return match.group(1).strip()
+
+
+def read_email(contact_md: str) -> str:
+    match = re.search(r"E-mail:\s*(\S+@\S+)", contact_md)
+    if not match:
+        raise ValueError("No e-mail address found in private_contact.md")
+    return match.group(1).strip()
+
+
+def mail_link(email: str) -> str:
+    """mailto: with a fixed subject, so Tim recognises site enquiries in his inbox."""
+    return f"mailto:{email}?subject=" + quote(MAIL_SUBJECT)
 
 
 def read_kvk(bookkeeping: dict) -> str:
@@ -132,6 +147,8 @@ def render(template: str, config: SiteConfig, contact: Contact) -> str:
         "PHONE": html.escape(contact.phone),
         "PHONE_LINK": phone_link(contact.phone),
         "KVK": html.escape(contact.kvk),
+        "EMAIL": html.escape(contact.email),
+        "MAIL_LINK": html.escape(mail_link(contact.email)),
         "CREDIT_LINE": f" · Foto's: {html.escape(config.photo_credit)}" if config.photo_credit else "",
     }
     page = PHOTO_SLOT.sub(lambda m: photo_html(m.group(1), config), template)
@@ -145,8 +162,10 @@ def render(template: str, config: SiteConfig, contact: Contact) -> str:
 
 def main() -> int:
     config = SiteConfig.model_validate(json.loads(CONFIG.read_text(encoding="utf-8")))
+    contact_md = CONTACT_FILE.read_text(encoding="utf-8")
     contact = Contact(
-        phone=read_phone(CONTACT_FILE.read_text(encoding="utf-8")),
+        phone=read_phone(contact_md),
+        email=read_email(contact_md),
         kvk=read_kvk(json.loads(BOOKKEEPING_FILE.read_text(encoding="utf-8"))),
     )
     page = render(TEMPLATE.read_text(encoding="utf-8"), config, contact)
