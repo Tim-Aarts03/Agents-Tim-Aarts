@@ -386,6 +386,87 @@
         ],
         "createdAt": "2026-11-25T19:48:08.761Z",
         "reason": "Kalk is the brand background (knowledge/brand.md)"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "output/site/kleur_groen.html"
+        ],
+        "createdAt": "2026-11-30T11:51:22.692Z",
+        "reason": "colour-concept copy of output/site/index.html (Max, 2026-11-30); same hero kicker Tim approved on 2026-11-25"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "output/site/kleur_groen.html"
+        ],
+        "createdAt": "2026-11-30T11:51:22.703Z",
+        "reason": "false positive (Max): colour-concept copy of the site; .cover content is inset by .wrap padding"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "output/site/kleur_groen.html"
+        ],
+        "createdAt": "2026-11-30T11:51:22.713Z",
+        "reason": "colour-concept copy; kalk #F3EFE8 is the brand background Tim chose in brandbook v1 (knowledge/brand.md, 2026-11-24)"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "output/site/kleur_blauw.html"
+        ],
+        "createdAt": "2026-11-30T11:51:22.723Z",
+        "reason": "colour-concept copy of output/site/index.html (Max, 2026-11-30); same hero kicker Tim approved on 2026-11-25"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "output/site/kleur_blauw.html"
+        ],
+        "createdAt": "2026-11-30T11:51:22.733Z",
+        "reason": "false positive (Max): colour-concept copy of the site; .cover content is inset by .wrap padding"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "output/site/kleur_blauw.html"
+        ],
+        "createdAt": "2026-11-30T11:51:22.743Z",
+        "reason": "colour-concept copy; kalk #F3EFE8 is the brand background Tim chose in brandbook v1 (knowledge/brand.md, 2026-11-24)"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "output/site/kleur_pruim.html"
+        ],
+        "createdAt": "2026-11-30T11:51:22.753Z",
+        "reason": "colour-concept copy of output/site/index.html (Max, 2026-11-30); same hero kicker Tim approved on 2026-11-25"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "output/site/kleur_pruim.html"
+        ],
+        "createdAt": "2026-11-30T11:51:22.763Z",
+        "reason": "false positive (Max): colour-concept copy of the site; .cover content is inset by .wrap padding"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "output/site/kleur_pruim.html"
+        ],
+        "createdAt": "2026-11-30T11:51:22.774Z",
+        "reason": "colour-concept copy; kalk #F3EFE8 is the brand background Tim chose in brandbook v1 (knowledge/brand.md, 2026-11-24)"
       }
     ]
   }
