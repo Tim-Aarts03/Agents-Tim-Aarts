@@ -514,3 +514,8 @@ remember decisions and preferences across sessions.
 ### 2026-11-30 — Website: red band page removed, footer centred
 - Tim removed the "Werk is meer dan een salaris halen." page for now (no better line yet). Funnel is now four screens: hero → benefits ("Hoe werkt het?") → steps ("Kennismaken") → contact. Band HTML/CSS and funnel code removed; the group photo slot `band_1` (avd_groep_kraai.jpg, position 42% 50%) taken out of `site/config.json` — the file stays in `site/photos/`, restore from git history if the band returns.
 - Footer (logo + Tim Aarts · KvK · Tel. · Foto's) now centred and stacked instead of logo left / text right.
+
+### 2026-11-30 — Website: clock twice, colour concepts
+- Clock moved: hero clock now centred between the buttons and the scroll-cue line (hero bottom padding 150 px to make room); a second clock on the contact screen between the e-mail/phone line and the footer. One script ticks both.
+- Colour test (Tim: try 3 concept colours incl. a green and a blue): `site/color_variants.json` (groen #2F6B4F, blauw #2A4FA0, pruim #6E2F5B) → `.venv/bin/python -m tools.site_build --variant <name>` → `output/site/kleur_<name>.html`. Only the primary (red) is swapped; hover shade and kicker tint are derived in Python, favicon follows. The tool refuses a primary with <4.5:1 contrast for button text. Real site stays red; brand.md unchanged. Comparison: `output/site/vergelijking/kleuren_naast_elkaar_2026-11-30.png`.
+- Interpretation flagged to Tim: "3 colours, with a green and a blue" read as 3 in total (third = pruim); 5 is one config line away.

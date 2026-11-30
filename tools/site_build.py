@@ -7,6 +7,7 @@ and the built page lands in `output/site/` (ignored by git).
 Usage: .venv/bin/python -m tools.site_build
 """
 
+import argparse
 import html
 import json
 import re
@@ -22,6 +23,7 @@ from pydantic import BaseModel, Field
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "site" / "index.template.html"
 CONFIG = ROOT / "site" / "config.json"
+VARIANTS = ROOT / "site" / "color_variants.json"
 CONTACT_FILE = ROOT / "knowledge" / "private_contact.md"
 BOOKKEEPING_FILE = ROOT / "knowledge" / "private_bookkeeping.json"
 OUT_FILE = ROOT / "output" / "site" / "index.html"
@@ -40,6 +42,9 @@ class Colors(BaseModel):
     accent: str
     background: str
     text: str
+    # Hover shade and light tint of the primary; derived when empty (colour variants).
+    primary_dark: str = ""
+    tint: str = ""
 
 
 class Photo(BaseModel):
@@ -139,6 +144,33 @@ def photo_html(slot: str, config: SiteConfig) -> str:
     return ""
 
 
+def _rgb(hex_color: str) -> tuple[int, int, int]:
+    h = hex_color.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def _hex(rgb: tuple[float, float, float]) -> str:
+    return "#" + "".join(f"{round(v):02X}" for v in rgb)
+
+
+def darken(hex_color: str, factor: float = 0.87) -> str:
+    return _hex(tuple(v * factor for v in _rgb(hex_color)))
+
+
+def mix(hex_a: str, hex_b: str, weight_a: float) -> str:
+    return _hex(tuple(a * weight_a + b * (1 - weight_a) for a, b in zip(_rgb(hex_a), _rgb(hex_b))))
+
+
+def contrast(hex_a: str, hex_b: str) -> float:
+    """WCAG 2 contrast ratio."""
+    def lum(hex_color: str) -> float:
+        c = [v / 255 for v in _rgb(hex_color)]
+        c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(hex_a), lum(hex_b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
 def countdown_target(start: date, years: int) -> str:
     """Midnight in Amsterdam, `years` after `start`, as ISO 8601 with the correct CET/CEST offset."""
     try:
@@ -162,10 +194,14 @@ def countdown_html(config: SiteConfig) -> str:
 
 def render(template: str, config: SiteConfig, contact: Contact) -> str:
     for name, value in config.colors.model_dump().items():
-        if not HEX_COLOR.match(value):
+        if value and not HEX_COLOR.match(value):
             raise ValueError(f"Colour '{name}' must look like #1a2b3c, got {value!r}")
+    colors = config.colors
     values = {
-        "COLOR_PRIMARY": config.colors.primary,
+        "COLOR_PRIMARY": colors.primary,
+        "COLOR_PRIMARY_HEX": colors.primary.lstrip("#"),
+        "COLOR_PRIMARY_DARK": colors.primary_dark or darken(colors.primary),
+        "COLOR_TINT": colors.tint or mix(colors.primary, colors.background, 0.2),
         "COLOR_ACCENT": config.colors.accent,
         "COLOR_BACKGROUND": config.colors.background,
         "COLOR_TEXT": config.colors.text,
@@ -187,8 +223,25 @@ def render(template: str, config: SiteConfig, contact: Contact) -> str:
     return page
 
 
+def apply_variant(config: SiteConfig, variant: dict) -> SiteConfig:
+    """Concept page in another primary colour; everything else stays the real site."""
+    primary = variant["primary"]
+    if contrast(primary, config.colors.background) < 4.5:
+        raise ValueError(f"{primary} is too light for button text on {config.colors.background}")
+    colors = config.colors.model_copy(update={"primary": primary, "primary_dark": "", "tint": ""})
+    return config.model_copy(update={"colors": colors})
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--variant", help="build a colour concept from site/color_variants.json")
+    args = parser.parse_args()
     config = SiteConfig.model_validate(json.loads(CONFIG.read_text(encoding="utf-8")))
+    out_file = OUT_FILE
+    if args.variant:
+        variants = json.loads(VARIANTS.read_text(encoding="utf-8"))
+        config = apply_variant(config, variants[args.variant])
+        out_file = OUT_FILE.with_name(f"kleur_{args.variant}.html")
     contact_md = CONTACT_FILE.read_text(encoding="utf-8")
     contact = Contact(
         phone=read_phone(contact_md),
@@ -196,13 +249,13 @@ def main() -> int:
         kvk=read_kvk(json.loads(BOOKKEEPING_FILE.read_text(encoding="utf-8"))),
     )
     page = render(TEMPLATE.read_text(encoding="utf-8"), config, contact)
-    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    OUT_FILE.write_text(page, encoding="utf-8")
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text(page, encoding="utf-8")
     for photo in config.photos.values():
         if photo.src:
             OUT_PHOTO_DIR.mkdir(parents=True, exist_ok=True)
             shutil.copy2(PHOTO_DIR / photo.src, OUT_PHOTO_DIR / photo.src)
-    print(OUT_FILE)
+    print(out_file)
     return 0
 
 

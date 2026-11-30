@@ -1,0 +1,14 @@
+{
+  "groen": {
+    "primary": "#2F6B4F",
+    "note": "Flessengroen: rustig, natuurlijk, buiten bewegen"
+  },
+  "blauw": {
+    "primary": "#2A4FA0",
+    "note": "Kobaltblauw: helder, betrouwbaar, fris"
+  },
+  "pruim": {
+    "primary": "#6E2F5B",
+    "note": "Pruim/aubergine: warm en eigenwijs, dicht bij het rood maar onverwacht"
+  }
+}

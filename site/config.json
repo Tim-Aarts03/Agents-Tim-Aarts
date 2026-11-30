@@ -5,7 +5,9 @@
     "primary": "#A3302B",
     "accent": "#1D1C1A",
     "background": "#F3EFE8",
-    "text": "#1D1C1A"
+    "text": "#1D1C1A",
+    "primary_dark": "#8E2925",
+    "tint": "#E8CFC4"
   },
   "photo_placeholders": true,
   "photos": {

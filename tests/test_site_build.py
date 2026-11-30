@@ -153,3 +153,29 @@ def test_band_page_is_gone():
     # Tim (2026-11-30): the "Werk is meer dan een salaris halen." page is removed for now.
     page = render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS), CONTACT)
     assert "salaris" not in page and 'class="band"' not in page
+
+
+def test_countdown_on_hero_and_contact():
+    from datetime import date
+
+    page = render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS, countdown_start=date(2026, 11, 29)), CONTACT)
+    assert page.count('class="countdown"') == 2
+    contact = page[page.index('id="contact"'):]
+    assert contact.index('class="countdown"') < contact.index("<footer")
+
+
+def test_colour_variants_are_readable_and_derive_shades():
+    import json
+
+    from tools.site_build import VARIANTS, apply_variant, contrast, darken, mix
+
+    assert darken("#A3302B") == "#8E2A25"
+    assert mix("#000000", "#FFFFFF", 0.2) == "#CCCCCC"
+    base = SiteConfig(colors=Colors(primary="#A3302B", accent="#1D1C1A", background="#F3EFE8", text="#1D1C1A"))
+    for name, variant in json.loads(VARIANTS.read_text(encoding="utf-8")).items():
+        cfg = apply_variant(base, variant)
+        assert contrast(cfg.colors.primary, "#F3EFE8") >= 4.5, name
+        page = render(TEMPLATE.read_text(encoding="utf-8"), cfg, CONTACT)
+        assert "#A3302B" not in page.upper().replace("%23", "#"), name
+    with pytest.raises(ValueError):
+        apply_variant(base, {"primary": "#F0C000"})
