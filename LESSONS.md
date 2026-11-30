@@ -531,3 +531,8 @@ remember decisions and preferences across sessions.
 - Tim asked for SEO/SEA advice (given in chat: domain + Search Console first, Google Business Profile, technical basis, keywords verified later with Keyword Planner/Search Console, local links, SEA only after ~2 months live and only with Tim's budget decision) and then approved building the free technical basis.
 - Built: title "Beweegsessies voor medewerkers in Haarlem | T.A Vitality" (≤60), meta description (≤160, both enforced by the tool), Open Graph tags, theme-color, schema.org ProfessionalService JSON-LD (only facts visible on the page: name, slogan, phone, e-mail, founder, area Haarlem). `site_url` in `site/config.json` is empty until there is a domain; once set, the build adds canonical + og:url + url and writes `robots.txt` and `sitemap.xml`.
 - Still missing until the domain exists: og:image (needs an absolute URL), Search Console, Google Business Profile (Tim creates it himself).
+
+### 2026-11-30 — Website: "Uitvoering" and rings fly fully out
+- Step 4 "Op maat" → "Uitvoering" (Tim).
+- Ring exit (Tim: rings stopped halfway): they faded out over 1.4 s and the next screen covered them at 0.9 s, so they vanished mid-move. Now they travel 420 SVG units (~2000 px) in 1.5 s, stay fully visible while moving, fade only at 1.3 s when already off-screen; next screen starts at 1.0 s. Measured in the in-app browser at 1440 px: both rings off-screen by ~0.75 s.
+- Lesson: headless Chrome with `--virtual-time-budget` does NOT advance CSS transitions (currentTime stays 0), so it cannot verify transition timing. Measure in the in-app browser instead: toggle the class by hand and sample `getBoundingClientRect()` over time (works without the funnel being active).

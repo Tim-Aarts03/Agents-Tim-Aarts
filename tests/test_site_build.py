@@ -209,3 +209,8 @@ def test_seo_texts_fit_in_google_results():
         render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS, seo_title="x" * 61), CONTACT)
     with pytest.raises(ValueError):
         render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS, seo_description="x" * 161), CONTACT)
+
+
+def test_step_four_is_uitvoering():
+    page = render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS), CONTACT)
+    assert "<h3>Uitvoering</h3>" in page and "Op maat" not in page
