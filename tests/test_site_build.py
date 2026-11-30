@@ -122,3 +122,28 @@ def test_photo_credit_shows_in_footer_only_when_set():
     without = render(template, SiteConfig(colors=COLORS), CONTACT)
     assert "Foto's: A | B" in with_credit
     assert "Foto's:" not in without and "{{CREDIT_LINE}}" not in without
+
+
+def test_countdown_target_is_ten_years_later_at_amsterdam_midnight():
+    from datetime import date
+
+    from tools.site_build import countdown_target
+
+    assert countdown_target(date(2026, 11, 29), 10) == "2036-11-29T00:00:00+01:00"
+    assert countdown_target(date(2026, 6, 1), 10) == "2036-06-01T00:00:00+02:00"  # summer time
+    assert countdown_target(date(2028, 2, 29), 10) == "2038-02-28T00:00:00+01:00"
+
+
+def test_countdown_only_rendered_when_configured():
+    from datetime import date
+
+    template = TEMPLATE.read_text(encoding="utf-8")
+    on = render(template, SiteConfig(colors=COLORS, countdown_start=date(2026, 11, 29)), CONTACT)
+    off = render(template, SiteConfig(colors=COLORS), CONTACT)
+    assert 'data-end="2036-11-29T00:00:00+01:00"' in on
+    assert 'class="countdown"' not in off
+
+
+def test_steps_heading_is_hoe_het_werkt():
+    page = render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS), CONTACT)
+    assert "Hoe het werkt" in page and "Meer is het niet" not in page

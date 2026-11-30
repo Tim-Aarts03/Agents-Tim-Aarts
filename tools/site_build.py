@@ -12,8 +12,10 @@ import json
 import re
 import shutil
 import sys
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field
 
@@ -56,6 +58,9 @@ class SiteConfig(BaseModel):
     photo_placeholders: bool = False
     # The photographer's credit: the crops cut off the watermark, so the credit moves to the footer.
     photo_credit: str = ""
+    # Teaser clock in the hero (Tim, 2026-11-30): counts down from this date to the same date N years later.
+    countdown_start: date | None = None
+    countdown_years: int = 10
 
 
 class Contact(BaseModel):
@@ -134,6 +139,27 @@ def photo_html(slot: str, config: SiteConfig) -> str:
     return ""
 
 
+def countdown_target(start: date, years: int) -> str:
+    """Midnight in Amsterdam, `years` after `start`, as ISO 8601 with the correct CET/CEST offset."""
+    try:
+        end = start.replace(year=start.year + years)
+    except ValueError:  # 29 February in a non-leap target year
+        end = start.replace(year=start.year + years, day=28)
+    midnight = datetime(end.year, end.month, end.day, tzinfo=ZoneInfo("Europe/Amsterdam"))
+    return midnight.isoformat()
+
+
+def countdown_html(config: SiteConfig) -> str:
+    if config.countdown_start is None:
+        return ""
+    target = countdown_target(config.countdown_start, config.countdown_years)
+    return (
+        f'<p class="countdown" data-end="{target}" aria-hidden="true">'
+        '<span class="cd-days">----</span><span class="cd-unit">d</span> '
+        '<span class="cd-time">--:--:--</span></p>'
+    )
+
+
 def render(template: str, config: SiteConfig, contact: Contact) -> str:
     for name, value in config.colors.model_dump().items():
         if not HEX_COLOR.match(value):
@@ -147,6 +173,7 @@ def render(template: str, config: SiteConfig, contact: Contact) -> str:
         "PHONE": html.escape(contact.phone),
         "PHONE_LINK": phone_link(contact.phone),
         "KVK": html.escape(contact.kvk),
+        "COUNTDOWN": countdown_html(config),
         "EMAIL": html.escape(contact.email),
         "MAIL_LINK": html.escape(mail_link(contact.email)),
         "CREDIT_LINE": f" · Foto's: {html.escape(config.photo_credit)}" if config.photo_credit else "",
