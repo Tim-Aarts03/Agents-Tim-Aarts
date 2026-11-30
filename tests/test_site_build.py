@@ -147,3 +147,9 @@ def test_countdown_only_rendered_when_configured():
 def test_steps_heading_is_hoe_het_werkt():
     page = render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS), CONTACT)
     assert "Hoe het werkt" in page and "Meer is het niet" not in page
+
+
+def test_band_page_is_gone():
+    # Tim (2026-11-30): the "Werk is meer dan een salaris halen." page is removed for now.
+    page = render(TEMPLATE.read_text(encoding="utf-8"), SiteConfig(colors=COLORS), CONTACT)
+    assert "salaris" not in page and 'class="band"' not in page

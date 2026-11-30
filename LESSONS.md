@@ -510,3 +510,7 @@ remember decisions and preferences across sessions.
 - Tim wants a clock counting down 10 years from yesterday (29 Nov 2026) to zero, purely to raise curiosity; what happens at zero is undecided. Built as a quiet line in the hero's bottom-left ("3651d 11:19:11"), aligned with the logo edge, no label, no animation beyond the ticking digits, aria-hidden. Target date computed in Python (`countdown_target`: Amsterdam midnight 29 Nov 2036, CET/CEST offset, 29 Feb fallback) via `countdown_start`/`countdown_years` in `site/config.json`; the page only does the ticking.
 - Steps heading "Vier stappen. Meer is het niet." → "Hoe het werkt." (Tim).
 - Open (Tim is thinking): a replacement for the band line "Werk is meer dan een salaris halen." — Tim dislikes it. Not changed yet.
+
+### 2026-11-30 — Website: red band page removed, footer centred
+- Tim removed the "Werk is meer dan een salaris halen." page for now (no better line yet). Funnel is now four screens: hero → benefits ("Hoe werkt het?") → steps ("Kennismaken") → contact. Band HTML/CSS and funnel code removed; the group photo slot `band_1` (avd_groep_kraai.jpg, position 42% 50%) taken out of `site/config.json` — the file stays in `site/photos/`, restore from git history if the band returns.
+- Footer (logo + Tim Aarts · KvK · Tel. · Foto's) now centred and stacked instead of logo left / text right.
