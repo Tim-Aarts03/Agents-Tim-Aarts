@@ -553,3 +553,6 @@ remember decisions and preferences across sessions.
 - Tim: (1) no bonus for elite sports organisations; (3) NO "weak week" filter — always show the top 5, even if weak, because his ratings on weak vacancies teach the scout what he does not like; (4) nothing built for LinkedIn leads — Tim pastes the vacancy text for leads he really wants judged; (5) no "keuze van de maand" change — Tim picks events himself and keeps giving feedback.
 - (2) Sources, approved: Binnenlands Bestuur (sport filter is ignored, scan the list), adidas Amsterdam search, NOC*NSF sub-agendas. Checked and NOT added: VSG vacancy page (404), Topsport Amsterdam (unreachable).
 - Tim questioned "broken pages": KNVB, Krajicek and VU do work (my 20 Nov claim was wrong); Feyenoord only blocks automated visitors (403), Pro League was a guessed URL. Lesson: say "the scout cannot read this page" instead of "broken", and re-check before calling a page not working.
+
+### 2026-11-30 — Second Monday reminder OK
+- Tim: the Apps Script reminder draft of 30 Nov was correct and he sent it. Two error-free weeks (23 and 30 Nov) → phase 2 (auto-send) may now be proposed; needs a CLAUDE.md change approved by Tim. Promotion mail is not yet error-free (Tim edited the 25 Nov draft).
