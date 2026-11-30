@@ -210,11 +210,8 @@
     :root { --ease-io: cubic-bezier(0.7, 0, 0.2, 1); }
     .hero-mark .ring, .hero-mark .lens-wrap { transform-box: fill-box; transform-origin: center; transition: transform 1.9s cubic-bezier(.5, 0, .2, 1), opacity 1.4s var(--ease-io); }
     .cover.leaving .lens-wrap { transform: scaleX(0); opacity: 0; transition-duration: .7s; }
-    /* Rings fly all the way out of the screen before the next screen covers them (Tim, 2026-11-30: they stopped halfway).
-       Units are SVG units (~4.9 px each); 420 clears the edge of screens up to ~2500 px wide. They stay visible while moving. */
-    .cover.leaving .ring-l, .cover.leaving .ring-r { transition: transform 1.5s cubic-bezier(.55, 0, .25, 1), opacity .3s linear 1.3s; opacity: 0; }
-    .cover.leaving .ring-l { transform: translateX(-420px) scale(2.6); }
-    .cover.leaving .ring-r { transform: translateX(420px) scale(2.6); }
+    .cover.leaving .ring-l { transform: translateX(-120px) scale(2.6); opacity: 0; }
+    .cover.leaving .ring-r { transform: translateX(120px) scale(2.6); opacity: 0; }
     .hero > .wrap, .hero .scroll-cue { transition: opacity .7s var(--ease-io), transform .9s var(--ease-io); }
     .cover.leaving .hero > .wrap { opacity: 0; transform: translateY(-14px); }
     .cover.leaving .scroll-cue { opacity: 0; }
@@ -535,7 +532,7 @@
             next.classList.remove("incoming", "in", "back-dir");
             settle(to); cur = to; busy = false;
           }, 1550);
-        }, leavingHero ? 1000 : 0);  // rings are off-screen by ~0.75 s at 1440 px wide (measured)
+        }, leavingHero ? 900 : 0);
       }
 
       // A tall screen scrolls under the fixed header: give the header that screen's colour while scrolled.
