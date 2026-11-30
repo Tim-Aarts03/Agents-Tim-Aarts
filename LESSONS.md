@@ -556,3 +556,4 @@ remember decisions and preferences across sessions.
 
 ### 2026-11-30 — Second Monday reminder OK
 - Tim: the Apps Script reminder draft of 30 Nov was correct and he sent it. Two error-free weeks (23 and 30 Nov) → phase 2 (auto-send) may now be proposed; needs a CLAUDE.md change approved by Tim. Promotion mail is not yet error-free (Tim edited the 25 Nov draft).
+- Hero → next screen 10% faster (Tim: "top", then "net iets te lang"): click-to-fully-visible was 0.9 s delay + 1.1 s fade-in = 2.0 s; delay now 0.7 s → 1.8 s. Only the hero exit changed; other screen transitions untouched.

@@ -536,7 +536,7 @@
             next.classList.remove("incoming", "in", "back-dir");
             settle(to); cur = to; busy = false;
           }, 1550);
-        }, leavingHero ? 900 : 0);
+        }, leavingHero ? 700 : 0);  // click → next screen fully in: 2.0 s → 1.8 s (Tim, 2026-11-30: 10% faster)
       }
 
       // A tall screen scrolls under the fixed header: give the header that screen's colour while scrolled.
