@@ -568,3 +568,7 @@ remember decisions and preferences across sessions.
 - Tim's "met vacature hoef je niks over te vragen" was speech-to-text for "facturen": never ask about invoices or the contract (agent rule widened to all invoices).
 - Plus receipt 9 Nov arrived: Bio+ chia seeds € 3,99, 9% VAT € 0,33, matches bank (I60369); saved as `Boekhouding/02 Inkoopfacturen /Bon_Plus_Heemstede_2026-11-09.jpg`, open point removed.
 - Lesson: Tim dictates; when a word does not fit the context, it is likely a speech-to-text error — ask once, briefly.
+
+### 2026-12-01 — Website: "meer beweging", three ideas
+- Tim sent three colour photos of a real session (ring-and-beanbag course in a courtyard; flag and orange shirt show the client's logo). Saved git-ignored as `site/photos/sessie_parcours_{1,2,3}.jpg`. Client identifiers must be cropped/blurred and participants must consent before any live use.
+- Asked for three ideas for more movement on the site using this content; presented, nothing built yet.
