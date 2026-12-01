@@ -561,3 +561,8 @@ remember decisions and preferences across sessions.
 ### 2026-12-01 — First month change in the bookkeeping
 - Session 1 Dec (5 participants, no costs) booked in a new December ledger; `init 2026-12` carried over invoice 001 (with follow-up note) and 9 unbilled sessions correctly.
 - Gap found: open notes from November (Plus receipt, yoga mats without proof, reverse-charge VAT, contract signature) are NOT carried over; they stay only in the November file. Proposed to Tim; November not closed yet (still "voorlopig").
+
+### 2026-12-01 — Open November points: Tim's answers
+- Contract signature: Tim handles it; never ask or remind (rule added to `finance-weekly-bookkeeper`, like invoice 001).
+- Reverse-charge VAT Claude Pro (€ 3,78): comes on top of the price; under the KOR it cannot be offset, so Tim pays it himself as a cost. Tim asks how/when to pay it.
+- Tim also said "met vacature hoef je niks over te vragen" (unclear: probably a speech-to-text error) — asked Tim what he meant.
