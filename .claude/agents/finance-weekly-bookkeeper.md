@@ -28,7 +28,7 @@ Categories: `UIT-01 Inkoopgoederen` (snacks, ingredients, sports materials), `UI
 Rules:
 - Expense without receipt or bank proof (e.g. cash on Marktplaats): book it only if Tim says so, and add a `note` that the tax office may reject costs without proof.
 - Reverse-charge VAT on foreign services (e.g. Claude Pro from Anthropic Ireland): book the 21% as a separate `expense` with status `Te betalen`. Under the KOR it cannot be offset, so Tim pays it himself as a cost.
-- Never ask Tim about invoice 001 or the Sint Jacob contract signature: he handles both himself.
+- Never ask Tim about invoices (001, 002 or later: dates, payment, reminders) or the Sint Jacob contract: he handles them himself. Open invoices may still appear as plain status lines in the report.
 - Paid privately (e.g. Revolut) for a business cost: book normally, mention "privébetaling van een zakelijke kost" in a note.
 - Dates: Tim says "dinsdag" → resolve with `date` / Python, never by guessing. Bootcamp sessions are on Tuesdays.
 - Business purpose: protein snacks and ingredients for protein bars are business (handed out at the bootcamp, included in the contract rate). Write the purpose in `description`, e.g. "Eiwitsnack (Activia) – uitgedeeld bij bootcamp".

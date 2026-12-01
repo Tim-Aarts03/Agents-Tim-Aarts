@@ -565,4 +565,6 @@ remember decisions and preferences across sessions.
 ### 2026-12-01 — Open November points: Tim's answers
 - Contract signature: Tim handles it; never ask or remind (rule added to `finance-weekly-bookkeeper`, like invoice 001).
 - Reverse-charge VAT Claude Pro (€ 3,78): comes on top of the price; under the KOR it cannot be offset, so Tim pays it himself as a cost. Tim asks how/when to pay it.
-- Tim also said "met vacature hoef je niks over te vragen" (unclear: probably a speech-to-text error) — asked Tim what he meant.
+- Tim's "met vacature hoef je niks over te vragen" was speech-to-text for "facturen": never ask about invoices or the contract (agent rule widened to all invoices).
+- Plus receipt 9 Nov arrived: Bio+ chia seeds € 3,99, 9% VAT € 0,33, matches bank (I60369); saved as `Boekhouding/02 Inkoopfacturen /Bon_Plus_Heemstede_2026-11-09.jpg`, open point removed.
+- Lesson: Tim dictates; when a word does not fit the context, it is likely a speech-to-text error — ask once, briefly.
