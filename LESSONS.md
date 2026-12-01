@@ -573,3 +573,8 @@ remember decisions and preferences across sessions.
 - Tim sent three colour photos of a real session (ring-and-beanbag course in a courtyard; flag and orange shirt show the client's logo). Saved git-ignored as `site/photos/sessie_parcours_{1,2,3}.jpg`. Client identifiers must be cropped/blurred and participants must consent before any live use.
 - Asked for three ideas for more movement on the site using this content; presented, nothing built yet.
 - Tim parked the movement ideas (1 logo → parcours, 2 photo story, 3 rings that move along) and paused the website session. Resume point: pick an idea, B/W conversion of the session photos, client logos cropped, then block 4 "Wie ben ik". Site stays a concept until photo consent.
+
+### 2026-12-01 — Marketplace deal agent: first questions (camera)
+- Tim wants an agent that finds the best Marktplaats deals, trained on his taste like the job scout. First product: a used camera for weekly arty YouTube videos (~5 min), indoors on a stack of books (no tripod at first), interchangeable lenses and manual settings welcome, max budget €80, area Haarlem + max 5 km. Not yet read up on models; wants good image and good audio.
+- Lesson: Marktplaats terms forbid collecting sellers' personal data; no clear scraping clause found yet, so take the safe route (like LinkedIn): Tim's saved-search alerts or links, no automated crawling.
+- Action: 15 fictional training listings in `output/marketplace/camera_training_2026-12-01.md` (prices are indications, not checked); agent plan awaits Tim's OK.
