@@ -572,3 +572,4 @@ remember decisions and preferences across sessions.
 ### 2026-12-01 — Website: "meer beweging", three ideas
 - Tim sent three colour photos of a real session (ring-and-beanbag course in a courtyard; flag and orange shirt show the client's logo). Saved git-ignored as `site/photos/sessie_parcours_{1,2,3}.jpg`. Client identifiers must be cropped/blurred and participants must consent before any live use.
 - Asked for three ideas for more movement on the site using this content; presented, nothing built yet.
+- Tim parked the movement ideas (1 logo → parcours, 2 photo story, 3 rings that move along) and paused the website session. Resume point: pick an idea, B/W conversion of the session photos, client logos cropped, then block 4 "Wie ben ik". Site stays a concept until photo consent.
