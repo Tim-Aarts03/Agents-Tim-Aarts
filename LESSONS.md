@@ -624,3 +624,8 @@ remember decisions and preferences across sessions.
 - Advice given: start with this kit; the camera search is no longer needed for now. The real gap is audio: the X-E2 has a 2.5 mm mic input (adapter needed).
 - Proposed to Tim (not done): pause `camera_youtube`, possibly a new search for a microphone.
 - Tim decided (2026-12-03): the Fujifilm X-E2 it is. `camera_youtube` paused (status in `knowledge/deal_wishlist.json`); the deal scout waits for a new search.
+
+### 2026-12-03 — New deal search: microphone for the Fuji X-E2
+- Tim: max €50, records a mix (talking, voice-over, ambient), varies position (in front of and behind the camera), mic may be visible but out of frame.
+- X-E2 has a 2.5 mm stereo mic jack (Wikipedia, DPReview); most mics need a 3.5→2.5 mm adapter. Unknown whether it gives plug-in power, so `own_battery` gets points.
+- Action: search `microphone_fuji` in `knowledge/deal_wishlist.json`; 12 fictional training listings logged (`output/marketplace/microphone_training_2026-12-03.md`).
