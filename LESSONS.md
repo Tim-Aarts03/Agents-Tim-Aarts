@@ -590,7 +590,7 @@ remember decisions and preferences across sessions.
 - Watch: a body without a lens (550D, €45) ranks first on price; Tim's ratings should show whether `lens_included` needs more weight.
 
 ### 2026-12-02 — Camera training ratings (14 of 15)
-- Ratings: 600D 5, 1100D 5, D3200 5, G3 3, NEX-5 1, 550D body 4, 600D vlog kit 3, D3100 3, camcorder 3, 600D dead pixels 1, GH2 5, PowerShot 3, A5000 3, 700D 4. EOS M (t09): "top, echt wat ik zoek" but the number was unclear in the voice transcript ("Volg krijgt een 5") — asked, not inferred.
+- Ratings: 600D 5, 1100D 5, D3200 5, G3 3, NEX-5 1, 550D body 4, 600D vlog kit 3, D3100 3, camcorder 3, 600D dead pixels 1, GH2 5, PowerShot 3, A5000 3, 700D 4. EOS M (t09): number unclear in the voice transcript, asked instead of inferred; Tim confirmed 5 on 2026-12-03.
 - Pattern: mic input is a must (no mic = 3), interchangeable lenses wanted, compact a plus, vlog kit not needed, Canon/Nikon trusted, Panasonic unknown (but GH2 still 5 for video quality). Scratches, missing charger/battery or defects = 1.
 - Price: Tim stopped rating on price ("alles onder de €300 is goedkoop"), so the €80 budget no longer matches his ratings; asked for a real maximum. Amsterdam is fine too.
 - Action: `mic_input` 12→20, `charger_missing`/`battery_missing` → -15, `defect` → -25, radius 9→20 km. Spearman score vs ratings 0.37; price is the main mismatch until the budget is settled.
