@@ -618,3 +618,8 @@ remember decisions and preferences across sessions.
 - Scout found a seller's phone number in a description snippet: `tools/marktplaats_search.py` now redacts phone numbers and e-mails while parsing (test added); the raw file was cleaned.
 - Agent definitions load at session start: the scout still ran with the old rules and without WebSearch/WebFetch, so shops were skipped. Works from the next session.
 - A body without a lens (700D, €189) ranked first again; the output warns, Tim's ratings decide whether `lens_included` needs more weight.
+
+### 2026-12-03 — Tim has a free Fujifilm X-E2 with lenses
+- Available to Tim for free: Fujifilm X-E2 with an 18-55 zoom, a ~32 mm prime ("standaardlens") and two wide-angle lenses. Scored with the tool: ~101, above every Marktplaats listing.
+- Advice given: start with this kit; the camera search is no longer needed for now. The real gap is audio: the X-E2 has a 2.5 mm mic input (adapter needed).
+- Proposed to Tim (not done): pause `camera_youtube`, possibly a new search for a microphone.
