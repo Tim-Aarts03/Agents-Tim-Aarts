@@ -600,3 +600,7 @@ remember decisions and preferences across sessions.
 - Tim read up: APS-C needed; liked Sony ZV-E10 II, Canon EOS R50 (+ Sigma lens), Sony A7S III; owns/considers a Tamron lens. Wants a cheap entry model now that can grow (lenses, better audio).
 - Price check (retailer refurbished/used, undated): ZV-E10 ~€430–770, R50 ~€650–760, A7S III ~£1,850+ used. All far above the €80 in the wishlist; asked Tim for a real maximum.
 - Action: `aps_c_sensor` (+8) added to the camera search; research noted in `knowledge/deal_wishlist.json`.
+
+### 2026-12-03 — Camera budget set to €200
+- Tim: maximum €200. The Tamron lens is probably for the Sony A7S III (Sony E-mount); not sure, and unclear whether he owns it.
+- Re-ranked training set: Tim's 5s now mostly in the top 6; the 600D vlog kit (rated 3) ranks first because the external mic and extra lens add points. Watch whether real listings show the same.

@@ -4,8 +4,8 @@
   "max_km_from_home": 20.0,
   "searches": {
     "camera_youtube": {
-      "description": "Used camera for weekly arty YouTube videos (~5 min). Indoors, camera on a stack of books (no tripod at first). Tim likes working with lenses and manual settings. Wants good image and good audio. Not read up on models yet. Tim 2026-12-02: mic input is a must (unless a good built-in mic), interchangeable lenses wanted, compact is a plus, a vlog kit is not needed, Canon and Nikon are trusted brands, scratches/missing charger/defects are out. Tim 2026-12-03 (own research): wants a cheap entry model now that can grow (lenses from Sigma/Tamron, better audio later); APS-C sensor needed. Models he found good: Sony ZV-E10 II, Canon EOS R50 (+ Sigma lens), Sony A7S III (full frame, pro level, far above budget). Real maximum budget still to be confirmed by Tim.",
-      "budget_eur": 80,
+      "description": "Used camera for weekly arty YouTube videos (~5 min). Indoors, camera on a stack of books (no tripod at first). Tim likes working with lenses and manual settings. Wants good image and good audio. Not read up on models yet. Tim 2026-12-02: mic input is a must (unless a good built-in mic), interchangeable lenses wanted, compact is a plus, a vlog kit is not needed, Canon and Nikon are trusted brands, scratches/missing charger/defects are out. Tim 2026-12-03 (own research): wants a cheap entry model now that can grow (lenses from Sigma/Tamron, better audio later); APS-C sensor needed. Models he found good: Sony ZV-E10 II, Canon EOS R50 (+ Sigma lens), Sony A7S III (full frame, pro level, far above budget). Tim 2026-12-03: maximum €200. The Tamron lens he mentioned is probably for the Sony A7S III, i.e. Sony E-mount (not sure; also unclear whether he owns it).",
+      "budget_eur": 200,
       "points": {
         "mic_input": 20,
         "interchangeable_lens": 10,
