@@ -604,3 +604,9 @@ remember decisions and preferences across sessions.
 ### 2026-12-03 — Camera budget set to €200
 - Tim: maximum €200. The Tamron lens is probably for the Sony A7S III (Sony E-mount); not sure, and unclear whether he owns it.
 - Re-ranked training set: Tim's 5s now mostly in the top 6; the 600D vlog kit (rated 3) ranks first because the external mic and extra lens add points. Watch whether real listings show the same.
+
+### 2026-12-03 — Marktplaats terms read (for self-searching)
+- Tim wants the deal scout to search by itself (Marktplaats, or the wider web). He does not own the Tamron lens.
+- Terms (help.marktplaats.nl/s/article/gebruiksvoorwaarden, valid from 22 Jul 2026): 7.1 content may not be copied/reproduced/published, except personal use up to 100 listings or links; 7.2 no collecting sellers' personal data; 7.3 database right: no extracting a substantial part. No explicit ban on reading pages automatically. robots.txt disallows `/search?q=` and the `/lrp/api/search` endpoints.
+- Lesson: the terms page only renders with JavaScript; WebFetch returns an empty shell, the built-in browser works.
+- Proposal to Tim (needs OK): small, personal searches only (≤ 20 listings per run, nothing published, no seller data, local output), plus used-camera shops.
