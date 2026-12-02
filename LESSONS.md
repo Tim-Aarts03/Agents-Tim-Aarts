@@ -639,3 +639,8 @@ remember decisions and preferences across sessions.
 - Situation: Tim wants a running coach that writes a fully detailed session at 07:00 on each run day and tracks progress. Goal: fit and injury-free, faster on 10 km and marathon; no race planned.
 - Lesson: the official Strava connector needs a paid Strava subscription; Garmin has no official connector. Free route chosen: one-time Strava data export + one feedback line per run. Health data (heart rate, times, weekly volume) stays in `knowledge/private_*`, never in git or LESSONS.
 - Action: `knowledge/running_principles.md` (sourced principles + planner rules); Tim's running profile and Strava export stored locally only. Agent, tool and scheduled task not built yet: waiting for Tim's go.
+
+### 2026-12-02 — Running coach built
+- Situation: Tim approved building the running coach and chose to keep Garmin's default HR zones.
+- Lesson: on a first trial run (Friday easy session) the HR cap made the VDOT easy pace unrealistic; Tim runs much slower at zone-2 HR. Easy sessions now show "op hartslag, niet sneller dan …" instead of a fixed pace. Keep health numbers out of LESSONS (classifier blocked an earlier entry).
+- Action: `running-session-planner` agent, `tools/running.py` (VDOT paces, Garmin-rounded zones, 30-day spike limit, weekly km, easy-week check, plan/actual log) + 14 tests, scheduled task `running-session-morning` (Sun/Mon/Wed/Fri 07:00, Auto mode).

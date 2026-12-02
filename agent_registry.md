@@ -21,6 +21,7 @@ Definitions live in `.claude/agents/`; archived agents live in `archive/`.
 | `crypto-market-watch` (Python, launchd, no LLM) | Invest | Hourly: BTC/ETH prices from the public Binance API, active rule, paper trades in a virtual €100 pot; alerts only when no prices for >24h | `tools/crypto.py tick` | active (from 23 Nov 2026) |
 | `site-builder` (Python tool, no LLM) | Sales | Builds the one-page T.A Vitality website for employers (weekly movement sessions); phone/KvK filled from `knowledge/private_*`, output `output/site/index.html` (not online yet) | `tools/site_build.py`, `site/` | concept (brand style, 5-screen funnel, contact via mail/phone; not live: photo consent and domain pending) |
 | `shopping-deal-scout` | Shopping | Searches Marktplaats (via `tools/marktplaats_search.py`: personal use, ≤20 listings, no seller data, robots.txt respected) and used-camera shops for a search (camera for YouTube: paused 2026-12-03, Tim uses his Fujifilm X-E2); ranks deals and learns from Tim's 1–5 ratings; on request only; never buys or contacts sellers | `tools/marktplaats_search.py`, `tools/deal_score.py`, `knowledge/deal_wishlist.json`, `knowledge/deal_sources.md`, `knowledge/deal_places.json`, log `logs/deals.csv` (local) | training |
+| `running-session-planner` | Running | 07:00 on run days (Mon long, Wed quality, Fri/Sun easy): writes today's fully detailed session (warm-up, pace/km, HR zone, recoveries, cool-down) from principles + recent runs; logs plan vs actual; no medical advice | `tools/running.py` (paces, zones, spike/volume checks, log `logs/running.csv`, local), `knowledge/running_principles.md`, `knowledge/private_running*` (local) | training |
 | `qa-fact-checker` | QA | Checks every output against `/knowledge` | `tools/letter_checks.py` | active |
 
 ## Mail workflow (bootcamp, training phase until ~2 Dec 2026)
@@ -54,3 +55,9 @@ Definitions live in `.claude/agents/`; archived agents live in `archive/`.
 ## Archived
 
 _None yet._
+
+## Running workflow (from 4 Dec 2026)
+- **Mon/Wed/Fri/Sun 07:00** (scheduled task `running-session-morning`, Mac app must be open; runs on next launch otherwise): `running-session-planner` → `output/running/session_<date>.md`, shown in the scheduled run.
+- **After the run:** Tim sends Max one line (km · time · avg HR · feel 1–5) → manager runs `tools.running actual`.
+- History: one-time Strava bulk export in `knowledge/private_strava_export/` (free account; official Strava connector needs a paid subscription). Refresh the export now and then.
+- After ~4 weeks of data: propose a weekly review agent.
