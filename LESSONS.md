@@ -578,3 +578,6 @@ remember decisions and preferences across sessions.
 - Tim wants an agent that finds the best Marktplaats deals, trained on his taste like the job scout. First product: a used camera for weekly arty YouTube videos (~5 min), indoors on a stack of books (no tripod at first), interchangeable lenses and manual settings welcome, max budget €80, area Haarlem + max 5 km. Not yet read up on models; wants good image and good audio.
 - Lesson: Marktplaats terms forbid collecting sellers' personal data; no clear scraping clause found yet, so take the safe route (like LinkedIn): Tim's saved-search alerts or links, no automated crawling.
 - Action: 15 fictional training listings in `output/marketplace/camera_training_2026-12-01.md` (prices are indications, not checked); agent plan awaits Tim's OK.
+
+### 2026-12-02 — Bootcamp promo (scheduled run)
+- Surprising: the recommended pitch ("een dinsdagmiddag vol energie en een leeg hoofd") nearly repeated last week's sent wording; qa-fact-checker caught it as a note. Lesson: mail-promo-writer should compare its pitches with the last sent pitch in `logs/bootcamp_mails.csv` and avoid reusing phrases.
