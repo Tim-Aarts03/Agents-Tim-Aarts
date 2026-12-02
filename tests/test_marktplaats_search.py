@@ -74,3 +74,10 @@ def test_contact_details_are_redacted_from_descriptions():
     raw["categorySpecificDescription"] = "Bel 06 1234 5678 voor info"
     listings, _ = parse_listings(page([raw], 1))
     assert "1234" not in listings[0]["description"]
+
+
+def test_run_search_uses_given_category():
+    urls = []
+    run_search(["rode"], HOME, 20, 250, pages=1, fetcher=lambda u: urls.append(u) or page([], 0), pause=0,
+               category_path="/l/muziek-en-instrumenten/microfoons")
+    assert urls == ["https://www.marktplaats.nl/l/muziek-en-instrumenten/microfoons/q/rode/"]

@@ -128,6 +128,7 @@ def filter_listings(
 def run_search(
     terms: list[str], home: tuple[float, float], max_km: float, max_price: float,
     pages: int = 2, fetcher: Callable[[str], str] = fetch, pause: float = REQUEST_PAUSE_SECONDS,
+    category_path: str = CAMERA_CATEGORY_PATH,
 ) -> tuple[list[dict], int]:
     """Returns (kept listings, number of pages requested)."""
     pages = min(pages, MAX_PAGES_PER_TERM)
@@ -137,7 +138,7 @@ def run_search(
         for page in range(1, pages + 1):
             if requests:
                 time.sleep(pause)
-            listings, total = parse_listings(fetcher(search_url(term, page)))
+            listings, total = parse_listings(fetcher(search_url(term, page, category_path)))
             requests += 1
             collected += listings
             if not listings or total is None or page * len(listings) >= total:
@@ -160,6 +161,7 @@ def main(argv: list[str] | None = None) -> None:
     home = load_places()[wishlist.home.lower()]
     kept, requests = run_search(
         args.terms, home, wishlist.max_km_from_home, search.budget_eur * args.price_factor, args.pages,
+        category_path=search.marketplace_category or CAMERA_CATEGORY_PATH,
     )
     out = Path(f"output/marketplace/raw_{args.search_id}_{date.today().isoformat()}.json")
     out.parent.mkdir(parents=True, exist_ok=True)

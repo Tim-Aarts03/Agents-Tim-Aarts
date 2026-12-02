@@ -81,6 +81,7 @@ class Search(BaseModel):
     budget_eur: float = Field(gt=0)
     points: dict[str, float]
     excluded_product_types: list[str] = Field(default_factory=list)  # Tim's hard "no", e.g. clip-on mics
+    marketplace_category: str | None = None  # Marktplaats category path, e.g. /l/muziek-en-instrumenten/microfoons
 
 
 class Wishlist(BaseModel):

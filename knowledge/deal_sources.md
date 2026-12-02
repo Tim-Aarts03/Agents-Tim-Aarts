@@ -12,6 +12,10 @@ that may be found used around €200 (unchecked assumption; Tim's ratings and re
 - `nikon d3200`, `nikon d5200`, `nikon d5300`
 Add or drop terms after each run based on what Tim rates high.
 
+### Search terms — `microphone_fuji` (budget €50, on-camera or separate recorder, no lavaliers)
+Category: `/l/muziek-en-instrumenten/microfoons` (set in the wishlist).
+- `rode videomicro`, `rode videomic`, `deity v-mic`, `comica`, `fujifilm mic`, `sennheiser mke`, `zoom h1n`, `boya mm1`
+
 ## Used-camera shops (WebSearch / WebFetch allowed)
 Shops ship to Haarlem and usually give a warranty; set `seller_type: "shop"`.
 Not yet checked whether these pages load for the agent; note in the run output what worked.
