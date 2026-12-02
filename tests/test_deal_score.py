@@ -114,3 +114,15 @@ def test_real_knowledge_files_load_and_home_is_known():
     assert distance_km("Zandvoort", wishlist.home, places) <= wishlist.max_km_from_home
     assert distance_km("Amsterdam", wishlist.home, places) <= wishlist.max_km_from_home  # Tim: Amsterdam is fine
     assert distance_km("Leiden", wishlist.home, places) > wishlist.max_km_from_home
+
+
+def test_coordinates_win_over_place_name():
+    s = score_listing(listing(place="Nergenshuizen", lat=52.3812, lon=4.6368), SEARCH, WISHLIST, PLACES)
+    assert s.distance_km == 0
+    assert s.breakdown["distance"] == 10
+
+
+def test_shop_delivery_is_never_excluded_and_gets_fixed_points():
+    ranked, excluded = rank_listings([listing(place="Amsterdam", seller_type="shop")], SEARCH, WISHLIST, PLACES)
+    assert excluded == []
+    assert ranked[0].breakdown["distance"] == 5

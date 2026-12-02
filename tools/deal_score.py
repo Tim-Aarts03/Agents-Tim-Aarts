@@ -37,6 +37,8 @@ MAX_LEARNED_BONUS = 15.0
 
 UNKNOWN_PRICE_POINTS = 8.0
 UNKNOWN_PLACE_POINTS = 0.0
+# A shop ships to Tim: no trip needed, but no chance to see the item first either.
+SHOP_DELIVERY_POINTS = 5.0
 
 
 class Condition(str, Enum):
@@ -64,6 +66,9 @@ class Listing(BaseModel):
     url: str
     price_eur: float | None = Field(default=None, ge=0)  # None = "bieden" / not stated
     place: str | None = None
+    lat: float | None = None  # coordinates from the listing win over the place table
+    lon: float | None = None
+    seller_type: str = "private"  # private | shop (a shop that delivers; distance does not matter)
     condition: Condition = Condition.UNKNOWN
     product_type: str = "unknown"  # e.g. dslr, mirrorless, camcorder, compact
     brand: str = "unknown"
@@ -157,12 +162,18 @@ def score_listing(
     unknown = [f for f in listing.features if f not in search.points]
     if unknown:
         raise ValueError(f"{listing.id}: unknown features {unknown}; allowed: {sorted(search.points)}")
-    dist = distance_km(listing.place, wishlist.home, places)
+    if listing.lat is not None and listing.lon is not None:
+        dist = round(haversine_km(places[wishlist.home.lower()], (listing.lat, listing.lon)), 1)
+    else:
+        dist = distance_km(listing.place, wishlist.home, places)
+    is_shop = listing.seller_type == "shop"
     breakdown: dict[str, float] = {
         "price": price_points(listing.price_eur, search.budget_eur),
         "condition": CONDITION_POINTS[listing.condition],
     }
-    if dist is None:
+    if is_shop:
+        breakdown["distance"] = SHOP_DELIVERY_POINTS
+    elif dist is None:
         breakdown["distance"] = UNKNOWN_PLACE_POINTS
     else:
         breakdown["distance"] = 10 - 5 * dist / wishlist.max_km_from_home
@@ -172,7 +183,7 @@ def score_listing(
         breakdown["learned"] = max(-MAX_LEARNED_BONUS, min(MAX_LEARNED_BONUS, bonus))
     breakdown = {k: round(v, 1) for k, v in breakdown.items()}
     excluded = None
-    if dist is not None and dist > wishlist.max_km_from_home:
+    if not is_shop and dist is not None and dist > wishlist.max_km_from_home:
         excluded = f"buiten zoekgebied ({dist} km > {wishlist.max_km_from_home} km)"
     return ScoredListing(
         listing=listing,

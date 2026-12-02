@@ -610,3 +610,11 @@ remember decisions and preferences across sessions.
 - Terms (help.marktplaats.nl/s/article/gebruiksvoorwaarden, valid from 22 Jul 2026): 7.1 content may not be copied/reproduced/published, except personal use up to 100 listings or links; 7.2 no collecting sellers' personal data; 7.3 database right: no extracting a substantial part. No explicit ban on reading pages automatically. robots.txt disallows `/search?q=` and the `/lrp/api/search` endpoints.
 - Lesson: the terms page only renders with JavaScript; WebFetch returns an empty shell, the built-in browser works.
 - Proposal to Tim (needs OK): small, personal searches only (≤ 20 listings per run, nothing published, no seller data, local output), plus used-camera shops.
+
+### 2026-12-02 — Deal scout searches by itself (plan approved)
+- Marktplaats search pages carry the listings as JSON in the page (`__NEXT_DATA__`), so no browser is needed. The site ignores a postcode in the URL; distance is computed from each listing's coordinates.
+- Action: `tools/marktplaats_search.py` (category path `/l/.../q/<term>/`, never `/search?q=`, 2 s pause, max 3 pages per term, max 20 listings kept, seller info dropped while parsing, reserved items skipped); `deal_score` uses coordinates and supports `seller_type: shop` (fixed 5 distance points, never excluded); `knowledge/deal_sources.md` with search terms and shops; agent got WebSearch/WebFetch for shops only.
+- First run: 8 terms, 16 pages, 20 listings within 20 km. Many listings are "bieden" without a price (`FAST_BID`).
+- Scout found a seller's phone number in a description snippet: `tools/marktplaats_search.py` now redacts phone numbers and e-mails while parsing (test added); the raw file was cleaned.
+- Agent definitions load at session start: the scout still ran with the old rules and without WebSearch/WebFetch, so shops were skipped. Works from the next session.
+- A body without a lens (700D, €189) ranked first again; the output warns, Tim's ratings decide whether `lens_included` needs more weight.
