@@ -623,3 +623,4 @@ remember decisions and preferences across sessions.
 - Available to Tim for free: Fujifilm X-E2 with an 18-55 zoom, a ~32 mm prime ("standaardlens") and two wide-angle lenses. Scored with the tool: ~101, above every Marktplaats listing.
 - Advice given: start with this kit; the camera search is no longer needed for now. The real gap is audio: the X-E2 has a 2.5 mm mic input (adapter needed).
 - Proposed to Tim (not done): pause `camera_youtube`, possibly a new search for a microphone.
+- Tim decided (2026-12-03): the Fujifilm X-E2 it is. `camera_youtube` paused (status in `knowledge/deal_wishlist.json`); the deal scout waits for a new search.
