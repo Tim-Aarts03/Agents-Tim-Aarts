@@ -595,3 +595,8 @@ remember decisions and preferences across sessions.
 - Price: Tim stopped rating on price ("alles onder de €300 is goedkoop"), so the €80 budget no longer matches his ratings; asked for a real maximum. Amsterdam is fine too.
 - Action: `mic_input` 12→20, `charger_missing`/`battery_missing` → -15, `defect` → -25, radius 9→20 km. Spearman score vs ratings 0.37; price is the main mismatch until the budget is settled.
 - Tim did not know what "18-55 mm" means: explain jargon in listings in plain Dutch.
+
+### 2026-12-03 — Tim's own camera research
+- Tim read up: APS-C needed; liked Sony ZV-E10 II, Canon EOS R50 (+ Sigma lens), Sony A7S III; owns/considers a Tamron lens. Wants a cheap entry model now that can grow (lenses, better audio).
+- Price check (retailer refurbished/used, undated): ZV-E10 ~€430–770, R50 ~€650–760, A7S III ~£1,850+ used. All far above the €80 in the wishlist; asked Tim for a real maximum.
+- Action: `aps_c_sensor` (+8) added to the camera search; research noted in `knowledge/deal_wishlist.json`.

@@ -23,7 +23,7 @@ Write the listings as a JSON list to `output/marketplace/<search_id>_<YYYY-MM-DD
 - `place`: the place exactly as written. If `tools.deal_score distance <place>` says it is unknown, tell the manager (he adds it to `knowledge/deal_places.json`).
 - `condition`: `new`, `as_new` ("zo goed als nieuw"), `good`, `used` ("gebruikt", visible wear), `damaged` (defects), else `unknown`.
 - `product_type` (camera: `dslr`, `mirrorless`, `camcorder`, `compact`, `action_cam`) and `brand`.
-- `features`: only keys from the search's `points`, and only when the listing (or the official spec of that exact model) clearly supports it. Camera: `mic_input` (3.5 mm microphone jack), `interchangeable_lens`, `articulating_screen` (tilt or flip screen), `lens_included`, `extra_lens`, `external_mic_included`, `charger_missing`, `battery_missing`, `defect`. When you rely on a model's known spec rather than the listing text, say so in the output.
+- `features`: only keys from the search's `points`, and only when the listing (or the official spec of that exact model) clearly supports it. Camera: `mic_input` (3.5 mm microphone jack), `interchangeable_lens`, `articulating_screen` (tilt or flip screen), `lens_included`, `extra_lens`, `external_mic_included`, `charger_missing`, `battery_missing`, `defect`, `aps_c_sensor` (from the model's official spec). When you rely on a model's known spec rather than the listing text, say so in the output.
 - `verified`: `false` if you only saw a snippet or alert line, not the full listing.
 
 ## Score

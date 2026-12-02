@@ -4,7 +4,7 @@
   "max_km_from_home": 20.0,
   "searches": {
     "camera_youtube": {
-      "description": "Used camera for weekly arty YouTube videos (~5 min). Indoors, camera on a stack of books (no tripod at first). Tim likes working with lenses and manual settings. Wants good image and good audio. Not read up on models yet. Tim 2026-12-02: mic input is a must (unless a good built-in mic), interchangeable lenses wanted, compact is a plus, a vlog kit is not needed, Canon and Nikon are trusted brands, scratches/missing charger/defects are out.",
+      "description": "Used camera for weekly arty YouTube videos (~5 min). Indoors, camera on a stack of books (no tripod at first). Tim likes working with lenses and manual settings. Wants good image and good audio. Not read up on models yet. Tim 2026-12-02: mic input is a must (unless a good built-in mic), interchangeable lenses wanted, compact is a plus, a vlog kit is not needed, Canon and Nikon are trusted brands, scratches/missing charger/defects are out. Tim 2026-12-03 (own research): wants a cheap entry model now that can grow (lenses from Sigma/Tamron, better audio later); APS-C sensor needed. Models he found good: Sony ZV-E10 II, Canon EOS R50 (+ Sigma lens), Sony A7S III (full frame, pro level, far above budget). Real maximum budget still to be confirmed by Tim.",
       "budget_eur": 80,
       "points": {
         "mic_input": 20,
@@ -15,7 +15,8 @@
         "external_mic_included": 6,
         "charger_missing": -15,
         "battery_missing": -15,
-        "defect": -25
+        "defect": -25,
+        "aps_c_sensor": 8
       }
     }
   }
