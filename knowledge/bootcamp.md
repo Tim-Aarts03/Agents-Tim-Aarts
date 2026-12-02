@@ -48,7 +48,7 @@ Weather rules (`tools/bootcamp_weather.py`): below 12 °C → advise warmer clot
 6. "Hof van Jacob wordt elke week een stukje vitaler door de wekelijkse beweegsessie. Dinsdag 13 oktober staat er om 16:15 een nieuwe sessie op de planning en het belooft een groot succes te worden."
 7. "Sinds het begin van de beweegsessies waren er niet meer dan 8 deelnemers per sessie. Dit record wisten jullie met 10 deelnemers vanmiddag met kinderlijk gemak te verbreken! Dat is het vermelden waard; nogmaals dank voor jullie enthousiasme 👏👏👏."
 8. "Black Friday-deal van de week: een middag vol energie, een leeg hoofd en een hoop plezier. Meld je aan en sluit je werkdag in beweging af op Hof van Jacob! 💪" (Tim's own edit of the 25 Nov draft: the reference for length and tone)
-9. "Black Friday-deal gemist? Geen nood, want na Pakjesavond ligt er dinsdag nog een cadeautje voor je klaar. Meld je aan, samen met je collega en pak het samen uit! 🎁" (sent 2 Dec 2026, Tim's final edit: callback to the previous mail + topical hook + bring a colleague)
+9. "Black Friday-deal gemist? Geen nood, want na Pakjesavond ligt er dinsdag nog een cadeautje voor je klaar. Meld je samen met je collega aan en pak hem uit! 🎁" (sent 2 Dec 2026, Tim's final edit: callback to the previous mail + topical hook + bring a colleague)
 
 ## Style
 - Warm, energetic, positive. "je/jullie".
@@ -63,7 +63,7 @@ Weather rules (`tools/bootcamp_weather.py`): below 12 °C → advise warmer clot
 - **Avoid:** the attendance record of 10 (not impressive), limited places / "max 12", who pays ("de organisatie betaalt"), rain and weather (standard; the balcony is not a selling point), sweat or anything that sounds unpleasant, framing that sounds gloomy ("donkerder") without turning it into energy.
 - **Tim's edit of 25 Nov (follow this):** 2 sentences: one hook sentence + one call to action. One emoji at the end. He cut "het kost je helemaal niks" (no "free"/money, even as a joke), cut the extra sportspullen sentence (one hook per pitch, don't stack them) and chose "in beweging" over "sterk". The date line in the mail has no location.
 - **Variation between weeks (Tim, 2 Dec 2026):** the same people get the mail every week, so never reuse a hook phrase from the previous mail (he cut "een leeg hoofd" because it was in the 25 Nov mail). Check the last pitches in `logs/bootcamp_mails.csv` before writing. A pitch may refer back to the previous mail to connect them, e.g. "Black Friday-deal gemist? Geef jezelf een cadeautje …".
-- **Tim's final edit of 2 Dec (follow this):** he chose the callback pitch (example 9) over a standalone one. He removed "op Hof van Jacob" from the pitch: the recipients work there, so the location adds nothing. He made "neem een collega mee" softer and more inclusive: "samen met je collega". Keep the colleague as a "together" angle, not an order.
+- **Tim's final edit of 2 Dec (follow this):** he chose the callback pitch (example 9) over a standalone one. He removed "op Hof van Jacob" from the pitch: the recipients work there, so the location adds nothing. He turned "Meld je aan, neem een collega mee en pak het samen uit" into one smooth call to action: "Meld je samen met je collega aan en pak hem uit". Keep the colleague as a "together" angle, not an order, and avoid clunky lists or repeated words (no double "samen").
 
 ## Known facts for pitches
 - Running since June 2026; record attendance: 10 participants (earlier max was 8). Do not use the record in pitches (Tim, 2026-11-18).
