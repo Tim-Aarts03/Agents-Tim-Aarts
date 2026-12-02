@@ -634,3 +634,8 @@ remember decisions and preferences across sessions.
 - Tim rated while someone was talking to him; one rating (MKE 200: "3 … 3 A4") was taken as 3.
 - Ratings updated 2026-12-02: VideoMicro, VideoMic GO II, BY-MM1 → 4; Hollyland → 1. Deity D3 Pro still without a number.
 - First real microphone run: Marktplaats category `/l/muziek-en-instrumenten/microfoons` (set per search via `marketplace_category`); 14 listings within 20 km, top 4 are VideoMicro/VideoMic GO (no battery). Rode says these need plug-in power from the camera and that adapters may not pass it; whether the X-E2 supplies it is unconfirmed. Safest pick: a mic with its own battery (Sennheiser MKE 400, Haarlem).
+
+### 2026-12-02 — Running coach: intake and research
+- Situation: Tim wants a running coach that writes a fully detailed session at 07:00 on each run day and tracks progress. Goal: fit and injury-free, faster on 10 km and marathon; no race planned.
+- Lesson: the official Strava connector needs a paid Strava subscription; Garmin has no official connector. Free route chosen: one-time Strava data export + one feedback line per run. Health data (heart rate, times, weekly volume) stays in `knowledge/private_*`, never in git or LESSONS.
+- Action: `knowledge/running_principles.md` (sourced principles + planner rules); Tim's running profile and Strava export stored locally only. Agent, tool and scheduled task not built yet: waiting for Tim's go.
