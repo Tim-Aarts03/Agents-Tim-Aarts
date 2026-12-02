@@ -61,6 +61,7 @@ Weather rules (`tools/bootcamp_weather.py`): below 12 °C → advise warmer clot
 - **Topical hooks are welcome:** a current event (e.g. Black Friday for a "deal" line) lifts a pitch from 4 to 5.
 - **Avoid:** the attendance record of 10 (not impressive), limited places / "max 12", who pays ("de organisatie betaalt"), rain and weather (standard; the balcony is not a selling point), sweat or anything that sounds unpleasant, framing that sounds gloomy ("donkerder") without turning it into energy.
 - **Tim's edit of 25 Nov (follow this):** 2 sentences: one hook sentence + one call to action. One emoji at the end. He cut "het kost je helemaal niks" (no "free"/money, even as a joke), cut the extra sportspullen sentence (one hook per pitch, don't stack them) and chose "in beweging" over "sterk". The date line in the mail has no location.
+- **Variation between weeks (Tim, 2 Dec 2026):** the same people get the mail every week, so never reuse a hook phrase from the previous mail (he cut "een leeg hoofd" because it was in the 25 Nov mail). Check the last pitches in `logs/bootcamp_mails.csv` before writing. A pitch may refer back to the previous mail to connect them, e.g. "Black Friday-deal gemist? Geef jezelf een cadeautje …".
 
 ## Known facts for pitches
 - Running since June 2026; record attendance: 10 participants (earlier max was 8). Do not use the record in pitches (Tim, 2026-11-18).

@@ -581,3 +581,4 @@ remember decisions and preferences across sessions.
 
 ### 2026-12-02 — Bootcamp promo (scheduled run)
 - Surprising: the recommended pitch ("een dinsdagmiddag vol energie en een leeg hoofd") nearly repeated last week's sent wording; qa-fact-checker caught it as a note. Lesson: mail-promo-writer should compare its pitches with the last sent pitch in `logs/bootcamp_mails.csv` and avoid reusing phrases.
+- Tim edited the pitch himself (removed "een leeg hoofd" because it was in last week's mail) and wants clear variation from week to week; connecting to the previous mail is welcome ("Black Friday-deal gemist? …"). Rule added to `knowledge/bootcamp.md`; edited pitch logged in `logs/bootcamp_mails.csv`.
