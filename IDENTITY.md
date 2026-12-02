@@ -68,6 +68,7 @@ Over 10 weken (vanaf 16 november 2026) heb jij een betrouwbaar team van agents d
 | `crypto-marktwacht` (Python) | elk uur Bitcoin- en Ethereumkoersen bekijken en met nepgeld kopen/verkopen in een virtuele pot van €100; nooit echt geld | actief sinds 23 nov |
 | `invest-crypto-analyst` | elke donderdag analyse: pot tegenover de markt, wat ging goed/fout, max. 1 getest voorstel | in training |
 | `finance-invoice-writer` | maakt een factuur (PDF) van de nog niet gefactureerde lessen; jij keurt goed en verstuurt zelf | in training |
+| `shopping-deal-scout` | beoordeelt Marktplaats-advertenties die jij plakt (eerst: camera voor YouTube) en leert van jouw cijfers; koopt nooit en neemt geen contact op | in training |
 
 Rekenwerk en datums doe ik nooit "uit mijn hoofd", maar altijd met Python-tools die getest zijn.
 

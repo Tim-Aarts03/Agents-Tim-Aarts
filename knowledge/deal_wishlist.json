@@ -1,0 +1,22 @@
+{
+  "home": "Haarlem",
+  "_radius_comment": "Tim: 'omgeving Haarlem, max 5 km erbuiten'. Haarlem itself reaches ~4 km from its centre, so 9 km straight-line from Haarlem-Centrum (assumption, still to be confirmed by Tim).",
+  "max_km_from_home": 9.0,
+  "searches": {
+    "camera_youtube": {
+      "description": "Used camera for weekly arty YouTube videos (~5 min). Indoors, camera on a stack of books (no tripod at first). Tim likes working with lenses and manual settings. Wants good image and good audio. Not read up on models yet.",
+      "budget_eur": 80,
+      "points": {
+        "mic_input": 12,
+        "interchangeable_lens": 10,
+        "articulating_screen": 5,
+        "lens_included": 6,
+        "extra_lens": 4,
+        "external_mic_included": 6,
+        "charger_missing": -4,
+        "battery_missing": -6,
+        "defect": -15
+      }
+    }
+  }
+}

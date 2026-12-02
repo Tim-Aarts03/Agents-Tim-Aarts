@@ -20,6 +20,7 @@ Definitions live in `.claude/agents/`; archived agents live in `archive/`.
 | `invest-crypto-analyst` | Invest | Thursday analysis of the paper-trading market watch (pot vs market, trades, health), max 1 rule proposal tested on unseen data | `tools/crypto.py` (report, review, backtest) | training |
 | `crypto-market-watch` (Python, launchd, no LLM) | Invest | Hourly: BTC/ETH prices from the public Binance API, active rule, paper trades in a virtual €100 pot; alerts only when no prices for >24h | `tools/crypto.py tick` | active (from 23 Nov 2026) |
 | `site-builder` (Python tool, no LLM) | Sales | Builds the one-page T.A Vitality website for employers (weekly movement sessions); phone/KvK filled from `knowledge/private_*`, output `output/site/index.html` (not online yet) | `tools/site_build.py`, `site/` | concept (brand style, 5-screen funnel, contact via mail/phone; not live: photo consent and domain pending) |
+| `shopping-deal-scout` | Shopping | Ranks second-hand (Marktplaats) listings Tim pastes for a search (first: camera for YouTube, budget €80, Haarlem + 5 km); learns from his 1–5 ratings; never crawls Marktplaats, buys or contacts sellers | `tools/deal_score.py`, `knowledge/deal_wishlist.json`, `knowledge/deal_places.json`, log `logs/deals.csv` (local) | training |
 | `qa-fact-checker` | QA | Checks every output against `/knowledge` | `tools/letter_checks.py` | active |
 
 ## Mail workflow (bootcamp, training phase until ~2 Dec 2026)

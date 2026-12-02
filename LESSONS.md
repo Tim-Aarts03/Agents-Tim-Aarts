@@ -583,3 +583,8 @@ remember decisions and preferences across sessions.
 - Surprising: the recommended pitch ("een dinsdagmiddag vol energie en een leeg hoofd") nearly repeated last week's sent wording; qa-fact-checker caught it as a note. Lesson: mail-promo-writer should compare its pitches with the last sent pitch in `logs/bootcamp_mails.csv` and avoid reusing phrases.
 - Tim edited the pitch himself (removed "een leeg hoofd" because it was in last week's mail) and wants clear variation from week to week; connecting to the previous mail is welcome ("Black Friday-deal gemist? …"). Rule added to `knowledge/bootcamp.md`; edited pitch logged in `logs/bootcamp_mails.csv`.
 - Final 2 Dec mail sent by Tim: the callback pitch ("Black Friday-deal gemist? …"), without "op Hof van Jacob" and with "Meld je samen met je collega aan en pak hem uit" (corrected final version). Added as style example 9 plus rules in `knowledge/bootcamp.md` (no location in the pitch, colleague as a "together" angle).
+
+### 2026-12-02 — Deal scout built (plan approved)
+- Action: agent `shopping-deal-scout`, `tools/deal_score.py` (price vs budget, straight-line distance from Haarlem, condition, feature points, learned bonus per search, capped ±15), `knowledge/deal_wishlist.json`, `knowledge/deal_places.json`, tests. 15 fictional camera listings logged as `training` in `logs/deals.csv` (local, git-ignored).
+- Assumption to confirm: "Haarlem + max 5 km" = 9 km straight-line from Haarlem-Centrum. Zandvoort (~7 km) is inside; the first training sheet wrongly called it "net buiten 5 km" (fixed).
+- Watch: a body without a lens (550D, €45) ranks first on price; Tim's ratings should show whether `lens_included` needs more weight.
