@@ -110,6 +110,7 @@ def test_real_knowledge_files_load_and_home_is_known():
     places = load_places()
     assert wishlist.home.lower() in places
     assert wishlist.searches["camera_youtube"].budget_eur == 80
-    # Tim: max 5 km outside Haarlem. Heemstede and Zandvoort are inside, Amsterdam is not.
+    # Tim: Haarlem + 5 km, plus Amsterdam.
     assert distance_km("Zandvoort", wishlist.home, places) <= wishlist.max_km_from_home
-    assert distance_km("Amsterdam", wishlist.home, places) > wishlist.max_km_from_home
+    assert distance_km("Amsterdam", wishlist.home, places) <= wishlist.max_km_from_home  # Tim: Amsterdam is fine
+    assert distance_km("Leiden", wishlist.home, places) > wishlist.max_km_from_home

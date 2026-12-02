@@ -1,21 +1,21 @@
 {
   "home": "Haarlem",
-  "_radius_comment": "Tim: 'omgeving Haarlem, max 5 km erbuiten'. Haarlem itself reaches ~4 km from its centre, so 9 km straight-line from Haarlem-Centrum (assumption, still to be confirmed by Tim).",
-  "max_km_from_home": 9.0,
+  "_radius_comment": "Tim (2026-12-02): Haarlem + 5 km, and Amsterdam is fine too. 20 km straight-line from Haarlem-Centrum covers Amsterdam-Centrum (~17.6 km); closer still scores higher.",
+  "max_km_from_home": 20.0,
   "searches": {
     "camera_youtube": {
-      "description": "Used camera for weekly arty YouTube videos (~5 min). Indoors, camera on a stack of books (no tripod at first). Tim likes working with lenses and manual settings. Wants good image and good audio. Not read up on models yet.",
+      "description": "Used camera for weekly arty YouTube videos (~5 min). Indoors, camera on a stack of books (no tripod at first). Tim likes working with lenses and manual settings. Wants good image and good audio. Not read up on models yet. Tim 2026-12-02: mic input is a must (unless a good built-in mic), interchangeable lenses wanted, compact is a plus, a vlog kit is not needed, Canon and Nikon are trusted brands, scratches/missing charger/defects are out.",
       "budget_eur": 80,
       "points": {
-        "mic_input": 12,
+        "mic_input": 20,
         "interchangeable_lens": 10,
         "articulating_screen": 5,
         "lens_included": 6,
         "extra_lens": 4,
         "external_mic_included": 6,
-        "charger_missing": -4,
-        "battery_missing": -6,
-        "defect": -15
+        "charger_missing": -15,
+        "battery_missing": -15,
+        "defect": -25
       }
     }
   }
