@@ -126,3 +126,9 @@ def test_shop_delivery_is_never_excluded_and_gets_fixed_points():
     ranked, excluded = rank_listings([listing(place="Amsterdam", seller_type="shop")], SEARCH, WISHLIST, PLACES)
     assert excluded == []
     assert ranked[0].breakdown["distance"] == 5
+
+
+def test_excluded_product_type_is_dropped():
+    search = SEARCH.model_copy(update={"excluded_product_types": ["Wired_Lavalier"]})
+    ranked, excluded = rank_listings([listing(product_type="wired_lavalier")], search, WISHLIST, PLACES)
+    assert ranked == [] and "niet wil" in excluded[0].excluded_reason

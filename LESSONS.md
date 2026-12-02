@@ -629,3 +629,6 @@ remember decisions and preferences across sessions.
 - Tim: max €50, records a mix (talking, voice-over, ambient), varies position (in front of and behind the camera), mic may be visible but out of frame.
 - X-E2 has a 2.5 mm stereo mic jack (Wikipedia, DPReview); most mics need a 3.5→2.5 mm adapter. Unknown whether it gives plug-in power, so `own_battery` gets points.
 - Action: search `microphone_fuji` in `knowledge/deal_wishlist.json`; 12 fictional training listings logged (`output/marketplace/microphone_training_2026-12-03.md`).
+- Microphone ratings (2026-12-03): VideoMicro 3, VideoMic GO II 3, BY-MM1 3 ("all look the same, 3 for now"), BY-M1 lavalier 1, BY-WM3T2 without receiver 1, Fuji MIC-ST1 5, MKE 200 3, Comica 4 (own battery), old VideoMic without cable 2, Zoom H1n 4. No number yet for Deity D3 Pro and Hollyland Lark M1 ("die wil ik niet"): asked, not inferred.
+- Tim does not want any mic on his clothes: lavaliers are now excluded via `excluded_product_types` (new in `deal_score`). He did not know what "richtmicrofoon" or a windscreen does: explain in plain words before asking for ratings.
+- Tim rated while someone was talking to him; one rating (MKE 200: "3 … 3 A4") was taken as 3.

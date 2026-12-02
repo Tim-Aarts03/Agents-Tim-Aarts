@@ -21,7 +21,7 @@
       "status": "paused 2026-12-03: Tim chose his free Fujifilm X-E2 kit"
     },
     "microphone_fuji": {
-      "description": "Used microphone for Tim's Fujifilm X-E2 (2.5 mm stereo mic jack; a 3.5→2.5 mm adapter is needed for most mics). Weekly arty YouTube videos, indoors. Tim 2026-12-03: records a mix of everything (talking, voice-over, ambient), varies position (sometimes in front of the camera, sometimes behind it), the mic may be visible but must stay out of frame. Max €50. Unknown whether the X-E2 supplies plug-in power, so a mic with its own battery is safer.",
+      "description": "Used microphone for Tim's Fujifilm X-E2 (2.5 mm stereo mic jack; a 3.5→2.5 mm adapter is needed for most mics). Weekly arty YouTube videos, indoors. Tim 2026-12-03: records a mix of everything (talking, voice-over, ambient), varies position (sometimes in front of the camera, sometimes behind it), the mic may be visible but must stay out of frame. Max €50. Unknown whether the X-E2 supplies plug-in power, so a mic with its own battery is safer. Tim 2026-12-03 (training): no clip-on/lavalier mics on his clothes; nothing missing (cable, receiver); Fuji's own mic is a plus; own battery sounds good; a separate recorder (sync afterwards) is fine.",
       "budget_eur": 50,
       "points": {
         "own_battery": 10,
@@ -32,7 +32,11 @@
         "cable_missing": -15,
         "receiver_or_transmitter_missing": -25,
         "defect": -25
-      }
+      },
+      "excluded_product_types": [
+        "wired_lavalier",
+        "wireless_lavalier"
+      ]
     }
   }
 }

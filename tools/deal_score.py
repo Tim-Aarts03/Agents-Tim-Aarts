@@ -80,6 +80,7 @@ class Search(BaseModel):
     description: str
     budget_eur: float = Field(gt=0)
     points: dict[str, float]
+    excluded_product_types: list[str] = Field(default_factory=list)  # Tim's hard "no", e.g. clip-on mics
 
 
 class Wishlist(BaseModel):
@@ -183,7 +184,9 @@ def score_listing(
         breakdown["learned"] = max(-MAX_LEARNED_BONUS, min(MAX_LEARNED_BONUS, bonus))
     breakdown = {k: round(v, 1) for k, v in breakdown.items()}
     excluded = None
-    if not is_shop and dist is not None and dist > wishlist.max_km_from_home:
+    if listing.product_type.lower() in {x.lower() for x in search.excluded_product_types}:
+        excluded = f"soort product dat Tim niet wil ({listing.product_type})"
+    elif not is_shop and dist is not None and dist > wishlist.max_km_from_home:
         excluded = f"buiten zoekgebied ({dist} km > {wishlist.max_km_from_home} km)"
     return ScoredListing(
         listing=listing,
