@@ -339,6 +339,12 @@ remember decisions and preferences across sessions.
 - Honest to Tim: beating "the rest" is very hard; patterns from a few weeks are mostly noise, so we count before we believe.
 - Candidate for 2026-12-21 (question only): `d_breakout_10_100` (test -5.24%, drop -13.16%), picked using the test period itself → overfitting risk named. Backtest numbers shift a little as the 4-year data window moves (buy-and-hold test -52.29% now vs -48% on 23-11).
 
+### 2026-12-03 — Second Thursday crypto analysis
+- Pot €92.43 (last tick 2-12 16:47 UTC): week -6.99% vs market -0.91% (-6.08 pp, divergence flag on, downward); since start -7.57% vs -6.52% (-1.05 pp). Two losing round trips (BTC -€2.21, ETH -€2.76, bought 27-11 near the week top, sold 28-11): classic whipsaw of the hourly rule. Journal total -€5.59 over 3 round trips, €1.17 fees.
+- Mac sleep is now the biggest distortion: 30 of 168 hours recorded, 122 missed; ticks happened later than the signal, so buys were dearer and sells cheaper (pattern P2: 1 helped, 2 hurt). Sell signals of 3-12 were also missed, so both coins are still open.
+- `report` week market (-0.91%) only spans recorded ticks; `review` uses full exchange prices (BTC -6.52%, ETH -6.04%). Always name which one is used.
+- All numbers checked against `report`, `review` and `backtest`: no mismatches this week.
+
 ### 2026-11-24 — LinkedIn leads feed the Friday run
 - Tim pasted 9 LinkedIn vacancies (lnkd.in links) to include on Friday.
 - Action: leads stored in `logs/job_leads.md` (local, status open/processed); `career-job-scout` must turn every open lead into a candidate by looking it up on the employer's own site or a public job board (never opening LinkedIn), else `verified: false` with Tim's link; the scheduled Friday task brief and checks updated accordingly; output marks them "(jouw LinkedIn-tip)".
