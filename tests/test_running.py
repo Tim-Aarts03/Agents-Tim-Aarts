@@ -19,6 +19,7 @@ from tools.running import (
     predict_race_time,
     read_log,
     read_strava_runs,
+    return_phase,
     status,
     training_paces,
     upsert_log,
@@ -75,6 +76,7 @@ def test_hr_zones_match_garmin_screen():
 
 def test_spike_limit_uses_longest_run_of_last_30_days():
     runs = [run(FRIDAY - timedelta(days=40), 20), run(FRIDAY - timedelta(days=4), 12), run(FRIDAY - timedelta(days=2), 10)]
+    runs += [run(FRIDAY - timedelta(days=d), 5) for d in (32, 24, 16, 8)]  # no break in between
     assert longest_recent_km(runs, FRIDAY) == 12
     assert status(cfg(), runs, [], FRIDAY)["max_single_run_km"] == 13.2
 
@@ -142,3 +144,18 @@ def test_read_strava_runs_uses_last_distance_column(tmp_path: Path):
     assert len(runs) == 1
     assert runs[0].km == pytest.approx(10.821)
     assert runs[0].avg_hr == 165.0
+
+
+def test_break_longer_than_30_days_still_has_a_limit():
+    runs = [run(FRIDAY - timedelta(days=35 + 2 * i), 12) for i in range(8)]
+    result = status(cfg(), runs, [], FRIDAY)
+    assert result["max_single_run_km"] == 6.0
+    assert result["return_after_break"]["walk_breaks"] is True
+
+
+def test_rebuild_lasts_as_long_as_the_break():
+    runs = [run(FRIDAY - timedelta(days=22), 10), run(FRIDAY - timedelta(days=1), 5)]
+    assert return_phase(runs, FRIDAY)["factor"] == 0.5
+    later = [*runs, *(run(FRIDAY + timedelta(days=d), 5) for d in (5, 11, 17))]
+    assert return_phase(later, FRIDAY + timedelta(days=12))["factor"] == 0.75
+    assert return_phase(later, FRIDAY + timedelta(days=21)) is None

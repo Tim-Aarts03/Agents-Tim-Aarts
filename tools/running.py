@@ -27,6 +27,7 @@ SPIKE_LIMIT = 1.10  # single run > 110% of longest run in 30 days raises injury 
 SPIKE_WINDOW_DAYS = 30
 BUILD_WEEKS_BEFORE_EASY = 3  # coaching rule: an easier week after three build weeks
 EASY_WEEK_FACTOR = 0.75
+BREAK_DAYS = 10  # from this many days off, training restarts at half distance
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 DUTCH_MONTHS = {
     "jan": 1, "feb": 2, "mrt": 3, "mar": 3, "apr": 4, "mei": 5, "may": 5, "jun": 6,
@@ -278,6 +279,30 @@ def longest_recent_km(runs: list[Run], today: date, window: int = SPIKE_WINDOW_D
     return max(recent, default=0.0)
 
 
+def return_phase(runs: list[Run], today: date) -> dict | None:
+    """Rebuild after the latest break: half distance first, then 75%, for as long as the break lasted."""
+    days = sorted({r.day for r in runs if r.day < today})
+    if not days:
+        return None
+    gaps = [(a, b) for a, b in zip(days, days[1:]) if (b - a).days >= BREAK_DAYS]
+    if (today - days[-1]).days >= BREAK_DAYS:
+        before, restart = days[-1], today
+    elif gaps:
+        before, restart = gaps[-1]
+    else:
+        return None
+    length, since = (restart - before).days, (today - restart).days
+    if since >= length:
+        return None
+    factor = 0.5 if since < length / 2 else 0.75
+    return {
+        "days_off": length,
+        "factor": factor,
+        "max_km": round(longest_recent_km(runs, before + timedelta(days=1)) * factor, 1),
+        "walk_breaks": length >= 28 and since < 14,
+    }
+
+
 def weekly_km(runs: list[Run], today: date, weeks: int = 4) -> list[dict]:
     """Complete ISO weeks before the current one, oldest first."""
     this_monday = today - timedelta(days=today.weekday())
@@ -337,6 +362,10 @@ def status(cfg: RunningConfig, runs: list[Run], log: list[LogRow], today: date) 
     ]
     plan_vs_actual = [r.model_dump(mode="json") for r in sorted(log, key=lambda r: r.date) if r.date < today][-4:]
     easy_max = zone_upper(cfg.max_hr, cfg.zone_pct, 2)
+    back = return_phase(runs, today)
+    limits = [longest * SPIKE_LIMIT] if longest else []
+    if back:
+        limits.append(back["max_km"])
     return {
         "date": today.isoformat(),
         "weekday": weekday,
@@ -345,7 +374,8 @@ def status(cfg: RunningConfig, runs: list[Run], log: list[LogRow], today: date) 
         "gym_today": cfg.gym_days.get(weekday),
         "gym_tomorrow": cfg.gym_days.get(WEEKDAYS[(today.weekday() + 1) % 7]),
         "longest_run_30d_km": round(longest, 1),
-        "max_single_run_km": round(longest * SPIKE_LIMIT, 1) if longest else None,
+        "max_single_run_km": round(min(limits), 1) if limits else None,
+        "return_after_break": back,
         "km_this_week_so_far": this_week,
         "last_weeks": weeks,
         "easy_week_due": easy_week_due(weeks),

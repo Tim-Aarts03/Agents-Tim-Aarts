@@ -690,3 +690,10 @@ remember decisions and preferences across sessions.
 - Tim's answers (4 Dec): about 5 first users; the value is the loop "look in the morning, run, report back, next session adapts", tuned to the person; optional goals such as a marathon; after a long break the coach welcomes people back and restarts gently; free for users and for Tim; aim is many visitors.
 - Tim assumed it costs nothing because his own coach costs nothing extra. His coach runs on his Claude subscription; AI on a public site would be billed separately. Say this up front.
 - Follow-up (4 Dec): Tim wants people to start by uploading their full Strava export, and asked whether they could run the agent themselves. Export is website-only and can take hours, so manual start must work too; column names follow the user's language. Strava's general terms neither allow nor forbid uploading your own export elsewhere: read the file on the visitor's own device. A Claude skill (zip) works on free Claude accounts; whether AI inside a shared Claude page works for outside visitors is unclear in the help pages. Run days confirmed: Mon/Wed/Fri/Sun.
+
+### 2026-12-04 — Running coach website built (local test version)
+- Situation: Tim approved a website without AI plus a downloadable Claude package. Built in `coach_site/`, tested with his own Strava export; not online.
+- Lesson: simulate months of training, not one session: the first version let weekly volume shrink slowly, which no single-session test showed.
+- Lesson: Tim's own coach had no distance limit after 30+ days without running; fixed in `tools/running.py` with the same return rules.
+- Rules exist twice (Python for Tim, JavaScript for the site): change both together.
+- On an iPhone, data in a home screen app is separate from Safari, so the site asks people to add it to the home screen first.

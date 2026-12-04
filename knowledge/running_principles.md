@@ -92,7 +92,17 @@ Sources: [Concurrent training review 2014](https://pubmed.ncbi.nlm.nih.gov/24728
 
 Sources: [Dynamic stretching and running economy (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9583136)
 
-## 7. Learning from Tim (system rule)
+## 7. Returning after a break (coaching)
+- Fitness drops about 3% after 2 weeks and 7% after 4 weeks without running (VDOT table).
+- **Rule for the planner:** from 10 days off, restart at half the pre-break distance, everything
+  easy; 75% halfway through; rebuild for as long as the break lasted (10 days, the 75% step and the
+  rebuild time are our own choice). After 4+ weeks off: 3 min running, 1 min walking for two weeks.
+
+Sources: [VDOT adjustments for time off](https://news.vdoto2.com/2018/02/vdot-adjustments-time-off/) ·
+[RunnersConnect, return to running](https://runnersconnect.net/return-to-running/) ·
+[Marathon Handbook, return after time off](https://marathonhandbook.com/adjust-your-training-plan-after-time-off/)
+
+## 8. Learning from Tim (system rule)
 - After each run the planner compares plan vs actual (pace, HR, feel 1–5). Feel ≤ 2
   twice in a row, or HR clearly higher than usual at the same pace → next session
   easier. This is a safety rule, not research.
