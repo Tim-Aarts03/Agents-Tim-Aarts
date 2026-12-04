@@ -40,6 +40,7 @@ and the Pelland preprints refused automated reading: check their numbers before 
 - The exercise done first gains most strength, so big lifts first (moderate). [Nunes 2021](https://pubmed.ncbi.nlm.nih.gov/32077380/)
 - Rest longer than 60 s; little extra growth beyond 90 s (moderate). [Singer 2024](https://pubmed.ncbi.nlm.nih.gov/39205815/) For heavy strength sets: 2–3 minutes (own choice, common practice).
 - Little time: pair exercises for opposite muscles; similar results in less time (moderate). [Zhang 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12011898/)
+- **Rule:** full body days alternate: squat with leg curl, then deadlift with leg extension; never both heavy lifts on one day (own choice, approved by Tim; equal weekly sets give equal growth, see the first point).
 - Always include a leg press or squat pattern, a push and a pull. [Iversen 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772)
 
 ## 7. Together with running

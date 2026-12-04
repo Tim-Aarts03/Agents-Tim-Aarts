@@ -121,11 +121,11 @@ test("tired, ill and pain change the session, but a light day does not lower lat
 test("a new exercise without a weight can be ticked off and is asked again", () => {
   const state = member({ exercises: [] });
   const session = s.planLift(state, TODAY);
-  assert.equal(session.items[0].weight, null);
-  state.lifts.push(s.liftEntry(session, TODAY, { [session.items[1].id]: { weight: 30 } }));
+  assert.equal(find(session, "chestpress").weight, null);
+  state.lifts.push(s.liftEntry(session, TODAY, { row: { weight: 30 } }));
   const next = s.planLift(state, "2026-12-07");
-  assert.equal(find(next, session.items[0].id).weight, null);
-  assert.equal(find(next, session.items[1].id).weight, 30);
+  assert.equal(find(next, "chestpress").weight, null);
+  assert.equal(find(next, "row").weight, 30);
   assert.equal(s.liftProgress(state, TODAY).rows.length, 1);
 });
 
@@ -140,6 +140,16 @@ test("the plan is built from someone's own exercises, and each one gets its turn
       assert.deepEqual(ids.filter((id) => !done.has(id)), [], `${goal} ${days}`);
       assert.deepEqual([...done].filter((id) => !ids.includes(id)), [], `${goal} ${days}`);
     }
+  }
+});
+
+test("squat and deadlift never share a full body day, and both come back every week", () => {
+  for (const goal of Object.keys(s.GOALS)) {
+    const state = member({ goal, days: [1, 4], minutes: 90 });
+    train(state, TODAY, 28);
+    const heavy = state.lifts.map((l) => l.items.map((i) => exercise(i.id).pattern).filter((p) => ["squat", "hinge"].includes(p)));
+    assert.ok(heavy.every((list) => list.length === 1), goal);
+    assert.ok(heavy.slice(1).every(([p], i) => p !== heavy[i][0]), goal);
   }
 });
 

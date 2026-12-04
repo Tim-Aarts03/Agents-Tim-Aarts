@@ -18,10 +18,11 @@ const TEMPLATES = {
   full: {
     title: "Hele lichaam",
     core: 4,
-    fits: () => true,
+    // One heavy leg exercise per day, with a lighter one for the other side of the leg.
+    fits: (x) => !["squat", "hinge"].includes(x.pattern),
     versions: [
-      ["squat", "hpush", "hpull", "hinge", "vpush", "vpull", "core", "biceps", "triceps", "calf"],
-      ["hinge", "vpull", "hpush", "squat", "hpull", "vpush", "core", "lateral", "calf", "triceps"],
+      ["squat", "hpush", "hpull", "legcurl", "vpush", "vpull", "core", "biceps", "triceps", "calf"],
+      ["hinge", "vpull", "hpush", "legextension", "hpull", "vpush", "core", "lateral", "calf", "triceps"],
     ],
   },
   upper: {
