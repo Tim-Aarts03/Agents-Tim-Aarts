@@ -1,0 +1,53 @@
+# Strength principles — evidence base for the strength coach
+
+Researched 2026-12-04, at Tim's request: every training rule must rest on research.
+Evidence: **strong** (several reviews agree), **moderate** (one good review or mixed
+reviews), **own choice** (no direct research; chosen to be practical and safe).
+
+How this was read: parts of the full text for Iversen 2021, Currier 2023, Refalo 2023 and
+Llanos-Lagos 2024; the other sources through abstracts and search summaries. The ACSM 2026 page
+and the Pelland preprints refused automated reading: check their numbers before quoting them publicly.
+
+## 1. Any regular strength training works; consistency matters most (strong)
+- All 12 compared prescriptions built strength and muscle versus no exercise. [Currier 2023, 178 strength studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC10579494/)
+- Train all major muscle groups at least twice a week. [ACSM 2026, 137 reviews](https://acsm.org/resistance-training-guidelines-update-2026/) · [WHO 2020](https://bjsm.bmj.com/content/54/24/1451)
+- Largest health benefit around 30–60 minutes a week (observational). [Momma 2022](https://pubmed.ncbi.nlm.nih.gov/35228201/)
+
+## 2. Weekly sets (strong that more helps, moderate on exact numbers)
+- Muscle growth: about 10 sets per muscle group per week. [ACSM 2026](https://acsm.org/resistance-training-guidelines-update-2026/)
+- Short on time: at least 4 sets per muscle group per week. [Iversen 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772)
+- Returns diminish, much sooner for strength than for muscle growth. [Pelland, weekly (preprint)](https://sportrxiv.org/index.php/server/preprint/view/460) · [Pelland, per session (preprint)](https://sportrxiv.org/index.php/server/preprint/view/537)
+- A set counts 1 for the main muscle and 0.5 for a helping muscle (same preprints).
+
+## 3. Weight and repetitions
+- Strength: heavy, around 80% of the maximum or more, 2–3 sets per exercise (strong). [Currier 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10579494/) · [ACSM 2026](https://acsm.org/resistance-training-guidelines-update-2026/)
+- Muscle growth: a wide range works; 6–15 repetitions is time-efficient (strong). [Iversen 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772)
+
+## 4. Going to failure is not needed
+- Strength gains are similar far from or near failure; growth improves somewhat closer to it (moderate). [Robinson 2024](https://rke.abertay.ac.uk/en/publications/exploring-the-dose-response-relationship-between-estimated-resist/) · [Refalo 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748)
+- People have on average about 1 repetition more left than they think. [Halperin 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/)
+- **Rule:** stop with about 1–2 repetitions left for growth, 2–3 left for the other goals (own choice within this range).
+
+## 5. Getting heavier
+- Add 2–10% when someone does 1–2 repetitions more than the target. [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/)
+- Adding repetitions or adding weight both work over 8 weeks. [Plotkin 2022](https://peerj.com/articles/14142)
+- **Rule:** first more repetitions within the range; all sets at the top → smallest weight step up. Below the range twice in a row → about 10% lighter (own choice).
+
+## 6. Building the week and the session
+- Full body or split: same result at equal sets (strong). [Ramos-Campo 2024](https://pubmed.ncbi.nlm.nih.gov/38595233/)
+- Free weights or machines: same growth; you get best at what you practise (strong). [Haugen 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10426227/)
+- The exercise done first gains most strength, so big lifts first (moderate). [Nunes 2021](https://pubmed.ncbi.nlm.nih.gov/32077380/)
+- Rest longer than 60 s; little extra growth beyond 90 s (moderate). [Singer 2024](https://pubmed.ncbi.nlm.nih.gov/39205815/) For heavy strength sets: 2–3 minutes (own choice, common practice).
+- Little time: pair exercises for opposite muscles; similar results in less time (moderate). [Zhang 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12011898/)
+- Always include a leg press or squat pattern, a push and a pull. [Iversen 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772)
+
+## 7. Together with running
+- Cardio does not hold back maximal strength or muscle size; explosive strength suffers when both are in one session (strong). [Schumann 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8891239/)
+- For runners: heavy lifting (≥ 80%) improves running economy a little, combined with jumps more (moderate). [Llanos-Lagos 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11052887)
+- **Rule:** no heavy leg work the day before the hard run or the long run (own choice).
+
+## 8. Breaks and easy weeks
+- After 10 weeks off, untrained adults were back at their old level within about 5 weeks. [Halonen 2024](https://pubmed.ncbi.nlm.nih.gov/39364857/)
+- A planned week without training gave no benefit and slightly less strength (one study). [Coleman 2024](https://peerj.com/articles/16777)
+- **Rule:** no planned rest weeks; lighter only when results or feel ask for it. After a break: lighter weights and fewer sets, then build up quickly (own choice).
+- Pain: skip the exercise; longer than a few days → physio or doctor (safety rule).

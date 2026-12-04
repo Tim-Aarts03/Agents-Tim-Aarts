@@ -706,3 +706,8 @@ remember decisions and preferences across sessions.
 ### 2026-12-04 — Visit counter for the coach site (GoatCounter)
 - Tim wants to see whether people use the site. Built in `coach_site/counter.js`, off until `goatcounter_code` is set in `coach_site/config.json`; Tim creates the account himself.
 - It sends only the opened screen and the referring site, only over https (so local previews never count). The privacy line on the site appears together with the counter.
+
+### 2026-12-04 — Strength coach: interview, research and save point
+- Save point requested by Tim: git tag `loopcoach-v1` = running coach only. If he dislikes the strength part, restore `coach_site/`, `tools/coach_site_build.py` and `tests/test_coach_site.py` from that tag and continue with running only.
+- Interview: everything must be research-based (he trusts studies over his own routine). Goals: strength, muscle growth, supporting cardio, staying fit. Start: current schedule with weights, sessions per week, time per session. After a session: only the weights actually used. First testers train in a regular gym.
+- Evidence base: `knowledge/strength_principles.md`. Nothing built yet; plan waits for Tim's approval.
