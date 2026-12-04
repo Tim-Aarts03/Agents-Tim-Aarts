@@ -738,5 +738,5 @@ remember decisions and preferences across sessions.
 
 ### 2026-12-04 — Opening screen for the coach site
 - Tim's brief: an opening screen with the moving rings of the T.A Vitality site and the name "Move Coach / Movement Coach", then running or strength, then the form, then the rest. Built in `coach_site/opening.js` (same ring timing as `site/index.template.html`); the choice screen reuses the rings (left running, right strength, overlap both).
-- Returning visitors go straight to today's training; `#welkom` always shows the opening. "Movement Coach" replaces the working title Beweegcoach until Tim confirms a name.
+- Returning visitors go straight to today's training; `#welkom` always shows the opening. The name is Movement Coach (Tim, 2026-12-04). Storage keys stay `loopcoach`, or people lose their data.
 - Check motion in a tab in front: a background tab skips transitions and shows old frames.

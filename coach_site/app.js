@@ -201,8 +201,8 @@ function readProfile(form) {
   };
 }
 
-const homeScreenNotice = () => (isIphone && !onHomeScreen ? `<div class="notice"><h3>Zet de beweegcoach eerst op je beginscherm</h3>
-      <p>Tik op de deelknop en kies 'Zet op beginscherm'. Open de beweegcoach daarna vanaf je beginscherm en maak dáár je schema. Anders kan je iPhone je gegevens na een week wissen.</p></div>` : "");
+const homeScreenNotice = () => (isIphone && !onHomeScreen ? `<div class="notice"><h3>Zet Movement Coach eerst op je beginscherm</h3>
+      <p>Tik op de deelknop en kies 'Zet op beginscherm'. Open Movement Coach daarna vanaf je beginscherm en maak dáár je schema. Anders kan je iPhone je gegevens na een week wissen.</p></div>` : "");
 
 function startView() {
   const empty = coach.emptyState(today());
@@ -560,7 +560,7 @@ async function restore(input) {
     go("vandaag");
     say("Je schema is terug");
   } catch (error) {
-    line.textContent = error instanceof SyntaxError ? "Dit is geen back-up van de beweegcoach." : error.message;
+    line.textContent = error instanceof SyntaxError ? "Dit is geen back-up van Movement Coach." : error.message;
   }
 }
 
@@ -592,7 +592,7 @@ document.addEventListener("change", (event) => {
 });
 
 async function backup() {
-  const file = new File([JSON.stringify(state)], `beweegcoach-${today()}.json`, { type: "application/json" });
+  const file = new File([JSON.stringify(state)], `movement-coach-${today()}.json`, { type: "application/json" });
   if (isIphone && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });

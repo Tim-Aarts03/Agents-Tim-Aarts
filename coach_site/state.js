@@ -44,7 +44,7 @@ function cleanLift(lift) {
 export function cleanState(data) {
   const p = data?.profile;
   if (!p || !Array.isArray(data.runs) || !isDay(data.startedOn) || !(days(p.runDays).length || cleanStrength(data.strength))) {
-    throw new Error("Dit is geen back-up van de beweegcoach.");
+    throw new Error("Dit is geen back-up van Movement Coach.");
   }
   const state = emptyState(data.startedOn);
   const race = p.race && num(p.race.km, 1, 100) && num(p.race.time_s, 120, 86400) && isDay(p.race.day)
