@@ -467,6 +467,24 @@
         ],
         "createdAt": "2026-11-30T11:51:22.774Z",
         "reason": "colour-concept copy; kalk #F3EFE8 is the brand background Tim chose in brandbook v1 (knowledge/brand.md, 2026-11-24)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "coach_site/index.html"
+        ],
+        "createdAt": "2026-12-04T14:28:49.985Z",
+        "reason": "Brand colour kalk #F3EFE8, prescribed for websites in knowledge/brand.md (approved by Tim, 2026-11-24)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "output/coach-site/index.html"
+        ],
+        "createdAt": "2026-12-04T14:28:50.000Z",
+        "reason": "Brand colour kalk #F3EFE8, prescribed for websites in knowledge/brand.md (approved by Tim, 2026-11-24)"
       }
     ]
   }
