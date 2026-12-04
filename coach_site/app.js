@@ -1,6 +1,7 @@
 import * as coach from "./engine.js";
 import * as lift from "./strength-view.js";
 import { countVisit } from "./counter.js";
+import { privacyView } from "./privacy-view.js";
 import { mergeRuns, readExport } from "./strava.js";
 import { cleanState, clear, estimateRuns, load, save } from "./state.js";
 import { chips, dayChips, decimal, longDate, runDate, shortDate, today } from "./ui.js";
@@ -404,14 +405,15 @@ const views = {
   voortgang: () => (strengthShown() ? lift.progressView(state, today()) : progressView()),
   instellingen: settingsView,
   start: startView,
+  privacy: privacyView,
   krachtstart: () => lift.setupView(state).replace("<form", `${homeScreenNotice()}<form`),
 };
 
 function render(focus = false) {
   let name = location.hash.slice(1);
-  if (!state && !["start", "krachtstart"].includes(name)) name = "";
+  if (!state && !["start", "krachtstart", "privacy"].includes(name)) name = "";
   if (state && (!views[name] || (name === "start" && runs()) || (name === "krachtstart" && lifts()))) name = "vandaag";
-  const tabs = runs() && lifts() ? `<div class="tabs" role="group" aria-label="Kies je sport">${chips("sport", [["running", "Hardlopen"], ["strength", "Kracht"]], strengthShown() ? "strength" : "running")}</div>` : "";
+  const tabs = runs() && lifts() && name !== "privacy" ? `<div class="tabs" role="group" aria-label="Kies je sport">${chips("sport", [["running", "Hardlopen"], ["strength", "Kracht"]], strengthShown() ? "strength" : "running")}</div>` : "";
   main.innerHTML = tabs + (views[name] ?? welcomeView)();
   countVisit(name || "welkom");
   nav.hidden = !state;

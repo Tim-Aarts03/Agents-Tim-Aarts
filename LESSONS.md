@@ -719,3 +719,6 @@ remember decisions and preferences across sessions.
 - Tim saw 4 leg exercises out of 7 on a full body day: ties went to the top of the exercise list, which starts with legs. Now a full body day has at most three leg exercises (half of a long session). Test with a real person's list, not only a tidy example.
 - Tim (certified trainer) questioned a heavy squat and deadlift on the same day. Approved: alternate them, each with a lighter exercise for the other side of the leg. When a rule is my own choice and not research, say so.
 - "Beweegcoach" is a working title, because "Loopcoach" no longer covers both; Tim has not chosen a name yet.
+
+### 2026-12-04 — Privacy page for the coach site
+- `coach_site/privacy-view.js`. The contact address appears once `contact_email` is set in `coach_site/config.json`; Tim still has to choose one (never use his private address without asking). Recheck the text when hosting is chosen or the counter is switched on.

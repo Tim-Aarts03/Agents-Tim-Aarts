@@ -38,6 +38,14 @@ def test_counter_is_allowed_and_explained_only_with_a_valid_code(tmp_path: Path)
         build(output=tmp_path / "bad", counter_code='x"><script>')
 
 
+def test_contact_address_is_optional_and_checked(tmp_path: Path):
+    assert 'name="contact"' not in (build(output=tmp_path / "none", contact="") / "index.html").read_text()
+    html = (build(output=tmp_path / "site", contact="info@example.nl") / "index.html").read_text()
+    assert '<meta name="contact" content="info@example.nl">' in html
+    with pytest.raises(ValueError):
+        build(output=tmp_path / "bad", contact='a@b.nl"><script>')
+
+
 @needs_node
 def test_claude_package_works_on_its_own(tmp_path: Path):
     out = build(output=tmp_path / "site")

@@ -18,7 +18,7 @@ SOURCE = Path("coach_site")
 OUTPUT = Path("output/coach-site")
 SITE_FILES = [
     "index.html", "style.css", "app.js", "engine.js", "strava.js", "state.js",
-    "strength.js", "exercises.js", "strength-view.js", "ui.js", "counter.js", "sw.js", "icon.svg", "manifest.webmanifest",
+    "strength.js", "exercises.js", "strength-view.js", "ui.js", "privacy-view.js", "counter.js", "sw.js", "icon.svg", "manifest.webmanifest",
 ]
 SKILL = "hardloopcoach"  # must equal the skill name in SKILL.md, or Claude rejects the upload
 SKILL_FILES = {
@@ -82,14 +82,26 @@ def add_counter(html: str, code: str) -> str:
     return html
 
 
-def build(source: Path = SOURCE, output: Path = OUTPUT, counter_code: str | None = None) -> Path:
+def add_contact(html: str, email: str) -> str:
+    """Show the contact address on the privacy page."""
+    if not email:
+        return html
+    if not re.fullmatch(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", email):
+        raise ValueError(f"Not an email address: {email!r}")
+    return html.replace("</head>", f'  <meta name="contact" content="{email}">\n</head>')
+
+
+def build(
+    source: Path = SOURCE, output: Path = OUTPUT, counter_code: str | None = None, contact: str | None = None
+) -> Path:
     output.mkdir(parents=True, exist_ok=True)
     for name in SITE_FILES:
         shutil.copyfile(source / name, output / name)
-    if counter_code is None:
-        counter_code = json.loads((source / "config.json").read_text())["goatcounter_code"]
+    config = json.loads((source / "config.json").read_text())
+    counter_code = config["goatcounter_code"] if counter_code is None else counter_code
+    contact = config["contact_email"] if contact is None else contact
     index = output / "index.html"
-    index.write_text(add_counter(index.read_text(), counter_code))
+    index.write_text(add_contact(add_counter(index.read_text(), counter_code), contact))
     build_icon(output / "icon.png")
     build_package(output / f"{SKILL}.zip", source)
     return output
