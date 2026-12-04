@@ -682,3 +682,8 @@ remember decisions and preferences across sessions.
 - Tim sent the POS letter and Dutch CV himself on 4 Dec. Outcome pending.
 - He wonders whether the whole application process can be automated. Max's advice: automate everything up to one ready-to-send package; keep choosing and sending with Tim. Nothing built, needs a plan and his approval.
 - Tim: "nu niet" (4 Dec). Do not propose it again unless he brings it up.
+
+### 2026-12-04 — Idea: running coach as a website for others
+- Situation: Tim wants others to use the running coach: upload history, set runs per week, get a session that adapts to missed runs. Only feasibility checked and concept questions asked; nothing built.
+- Lesson: Strava's API policy (1 June 2026, section 5.3) forbids using API data to operate an AI application, even with user consent. A user may export their own data, but whether a third-party AI service may process that file is not settled (Strava's general terms not read). Press reports say Garmin's business API is closed to new applicants.
+- Action: waiting for Tim's answers before making a plan.
