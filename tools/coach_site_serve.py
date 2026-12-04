@@ -1,21 +1,78 @@
-"""Serve the built coach site locally, always in its newest version."""
+"""Serve the built coach site locally, always in its newest version.
+
+Each browser keeps its own data. `/overzetten` copies the data saved from one
+browser on this Mac into the browser that opens it (local only, never published).
+"""
 
 from __future__ import annotations
 
+import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from tools.coach_site_build import OUTPUT
 
 PORT = 8765
+HOSTS = {f"localhost:{PORT}", f"127.0.0.1:{PORT}"}
+TRANSFER = Path("output/coach_transfer.json")  # outside the site folder, so it can never go online
+MAX_BYTES = 5_000_000
+
+PAGE = """<!doctype html><html lang="nl"><meta charset="utf-8"><title>Gegevens overzetten</title>
+<p>Je gegevens worden overgezet.</p>
+<script>
+const data = __DATA__;
+const stamp = __STAMP__;
+// Once per browser: opening the link again must not undo newer trainings.
+if (localStorage.getItem("loopcoach-transfer") !== stamp) {
+  const old = localStorage.getItem("loopcoach");
+  if (old) localStorage.setItem("loopcoach-before-transfer", old);
+  localStorage.setItem("loopcoach", JSON.stringify(data));
+  localStorage.removeItem("loopcoach-draft");
+  localStorage.setItem("loopcoach-transfer", stamp);
+}
+location.replace("/#vandaag");
+</script></html>"""
 
 
-class FreshHandler(SimpleHTTPRequestHandler):
+def transfer_page(path: Path) -> str:
+    # "<" is escaped so that text in the data can never end the script.
+    data = json.dumps(json.loads(path.read_text(encoding="utf-8"))).replace("<", "\\u003c")
+    return PAGE.replace("__STAMP__", json.dumps(str(path.stat().st_mtime_ns))).replace("__DATA__", data)
+
+
+class CoachHandler(SimpleHTTPRequestHandler):
     def end_headers(self) -> None:
         # Without this the browser may keep showing old files after an update.
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
+    def do_GET(self) -> None:
+        if self.path != "/overzetten":
+            return super().do_GET()
+        if self.headers.get("Host") not in HOSTS or not TRANSFER.exists():
+            return self.send_error(404)
+        body = transfer_page(TRANSFER).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self) -> None:
+        # Only the coach page itself may save data, not another website.
+        size = int(self.headers.get("Content-Length") or 0)
+        own = self.headers.get("Host") in HOSTS and self.headers.get("Origin") == f"http://{self.headers.get('Host')}"
+        if self.path != "/overzetten" or not own or not 0 < size <= MAX_BYTES:
+            return self.send_error(403)
+        try:
+            data = json.loads(self.rfile.read(size))
+        except ValueError:
+            return self.send_error(400)
+        TRANSFER.write_text(json.dumps(data), encoding="utf-8")
+        self.send_response(204)
+        self.end_headers()
+
 
 if __name__ == "__main__":
-    ThreadingHTTPServer(("127.0.0.1", PORT), partial(FreshHandler, directory=str(OUTPUT))).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", PORT), partial(CoachHandler, directory=str(OUTPUT))).serve_forever()
