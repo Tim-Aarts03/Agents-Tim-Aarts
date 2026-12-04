@@ -6,6 +6,7 @@ import { exercise } from "./exercises.js";
 
 const LEGS = ["squat", "hinge", "glute", "legcurl", "legextension", "adductor", "calf"];
 const BIG = ["squat", "hinge", "glute", "hpush", "vpush", "hpull", "vpull"];
+const REGIONS = { hpush: "push", fly: "push", vpush: "push", hpull: "pull", vpull: "pull", traps: "pull" };
 export const isLeg = (x) => LEGS.includes(x.pattern);
 const DEFAULTS = {
   squat: ["legpress", "goblet"], hinge: ["rdl"], hpush: ["chestpress", "dbbench"], vpush: ["shoulderpress"], hpull: ["row"], vpull: ["pulldown"],
@@ -228,10 +229,16 @@ export function planLift(state, date, today = date) {
   for (const pattern of patterns.slice(0, core)) add(pick(pattern));
 
   // Time left: first the own exercises that waited longest, spread over the muscles.
-  const setsToday = (x) => items.filter((i) => exercise(i.id).main.some((m) => x.main.includes(m))).length;
+  const region = (x) => (isLeg(x) ? "legs" : REGIONS[x.pattern] ?? x.pattern);
+  const sameRegion = (x) => items.filter((i) => region(exercise(i.id)) === region(x)).length;
+  // A full body day has at most three leg exercises, or half of a long session.
+  const balanced = (x) => day.type !== "full" || !isLeg(x) || sameRegion(x) + 1 <= Math.max(3, (items.length + 1) / 2);
   let waiting = own.filter((x) => template.fits(x) && !(day.lightLegs && isLeg(x)));
-  while ((waiting = waiting.filter((x) => allowed(x) && items.filter((i) => exercise(i.id).pattern === x.pattern).length < 2)).length) {
-    const next = [...waiting].sort((x, y) => longestAgo(x, y) || setsToday(x) - setsToday(y))[0];
+  for (;;) {
+    const [next] = waiting
+      .filter((x) => allowed(x) && balanced(x) && items.filter((i) => exercise(i.id).pattern === x.pattern).length < 2)
+      .sort((x, y) => longestAgo(x, y) || sameRegion(x) - sameRegion(y));
+    if (!next) break;
     add(next);
     waiting = waiting.filter((x) => x !== next);
   }

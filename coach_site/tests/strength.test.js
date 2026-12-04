@@ -143,6 +143,17 @@ test("the plan is built from someone's own exercises, and each one gets its turn
   }
 });
 
+test("a full body day is never mostly legs", () => {
+  const ids = ["squat", "legextension", "deadlift", "legcurl", "dbbench", "inclinedb", "machinerow", "tbar", "pullup", "floorcrunch", "situp"];
+  const state = member({ days: [2, 4, 6], exercises: ids.map((id) => ({ id, weight: exercise(id).body ? 0 : 50, reps: 12 })) });
+  train(state, TODAY, 28);
+  for (const lift of state.lifts) {
+    const legs = lift.items.filter((i) => s.isLeg(exercise(i.id))).length;
+    assert.ok(legs <= lift.items.length / 2, `${lift.day}: ${legs} of ${lift.items.length}`);
+  }
+  assert.deepEqual(ids.filter((id) => !s.lastResult(state, id)), []);
+});
+
 test("bodyweight exercises keep the repetitions someone already does", () => {
   const exercises = [{ id: "pushup", weight: 0, reps: 35 }, { id: "plank", weight: 0, reps: 45 }];
   const state = member({ exercises });
