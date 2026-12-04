@@ -672,3 +672,8 @@ remember decisions and preferences across sessions.
 - Events: Xmas party 3 (might go), Dutch Job Market 2, Founders Running Club 4. Doughnut workshop: plans to sign up, no number. Serve the City: would not do it, no number. Jong VSG: not going.
 - Pattern: policy work appeals at a "cool" organisation, not at an ordinary municipality (nuance on the earlier policy ratings). Distance decides for small part-time jobs.
 - Letter writer keeps writing "poule" where "pool" is meant (also in the Happy2Move and Visma letters); fixed by the manager in the POS letter.
+
+### 2026-12-04 — POS letter approved, first Dutch CV in Canva
+- Tim approved the POS letter without changes and sends it himself; Word file made.
+- He asked for "the CV that fits best": built a Dutch version in a copy of his Canva CV (`DAHcw33B-Vo`, "Tim Aarts CV - POS (Nederlands)"), because vacancy and letter are Dutch. This also gives him a Dutch CV in Canva for the first time. Original untouched; draft waits for his approval before saving and PDF export.
+- Lesson: Dutch text runs longer; the first draft overlapped in two places (profile, Sint Jacob). Check the preview after every edit round.
