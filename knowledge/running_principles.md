@@ -1,110 +1,68 @@
 # Running principles — evidence base for the running agents
 
-Researched 2026-12-02. The running agents base every training decision on these
-principles and on `knowledge/private_running_profile.md`. Nothing else: no
-invented rules. Evidence strength: **strong** (several studies/reviews),
-**moderate** (one good study or consistent reviews), **coaching** (expert practice,
-little research). All pace and load numbers are calculated in Python
-(`tools/running.py`), never estimated by the agent.
+First version 2026-12-02; researched again on 2026-12-04 at Tim's request: no guessing. The running
+agents base every decision on this file and on `knowledge/private_running_profile.md`. All numbers are
+calculated in Python (`tools/running.py`) or in `coach_site/engine.js`, never estimated by an agent.
 
-Tim's goal sets the priority: 1) stay fit and injury-free, 2) get faster on 10 km
-and marathon. When principles conflict, injury prevention wins.
+Evidence: **strong** (several reviews agree), **moderate** (one good study or review, or mixed results),
+**weak** (small or observational), **coaching** (expert practice), **own choice** (not researched; chosen
+to be safe). Read through PubMed abstracts, not full texts.
 
-## 1. Intensity distribution: mostly easy, a little hard (moderate)
-- Most running should be easy (HR zone 1–2); a small part hard (zone 4–5); little in
-  between. Polarized (~80% easy / ~5% moderate / ~15% hard) and pyramidal
-  (~70/20/10) both beat lots of "medium-hard" running. Polarized is slightly better
-  for VO2max; the performance advantage over pyramidal is not consistent.
-- A 16-week RCT in 120 recreational marathon runners favoured polarized for marathon
-  time; novices did slightly better on pyramidal (single study).
-- **Rule for the planner:** per week ≥ 75% of running time in zone 1–2; at most one
-  hard run (Wednesday). Easy days are truly easy: by HR, not by pace.
+Tim's goal sets the priority: 1) stay fit and injury-free, 2) get faster on 10 km and marathon. When
+principles conflict, injury prevention wins.
 
-Sources: [Rosenblat et al. 2024 meta-analysis, Sports Med](https://link.springer.com/content/pdf/10.1007/s40279-024-02034-z.pdf) ·
-[Muñoz et al. 2014, recreational runners 10 km](https://pubmed.ncbi.nlm.nih.gov/23752040/) ·
-[Filipas et al. 2022, 16 wk pyramidal vs polarized](https://pubmed.ncbi.nlm.nih.gov/34792817/) ·
-[Recreational marathon RCT (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC12644540)
+## 1. Mostly easy, a little hard (moderate)
+- Polarized and pyramidal training improve fitness equally; recreational runners may do slightly better with pyramidal. [Rosenblat 2025, individual data of 348 athletes](https://pubmed.ncbi.nlm.nih.gov/39888556/) · one trial in 120 marathon runners favoured polarized, novices pyramidal: [2025](https://pubmed.ncbi.nlm.nih.gov/41286008/)
+- Faster marathon runners run more, mainly by adding easy running. [151,813 marathons](https://pubmed.ncbi.nlm.nih.gov/39616560/)
+- Mostly easy running beat mostly medium-hard running among those who followed the plan. [Muñoz 2014](https://pubmed.ncbi.nlm.nih.gov/23752040/)
+- **Rule:** at least 75% easy, at most one hard run a week.
 
-## 2. Load progression: watch the single longest run (moderate)
-- The "10% per week" rule is not supported by research: injury rates were similar with
-  10% and 50% weekly increases.
-- A large cohort (~5,200 runners, 18 months) found injury risk rises when **one session
-  is more than 10% longer than the longest run of the last 30 days**. Weekly changes
-  and acute:chronic ratios showed no clear link.
-- **Rule for the planner:** a run may be at most 10% longer than Tim's longest run in
-  the past 30 days. Weekly volume grows gradually (guideline, not a hard limit: ≤ ~10%
-  per week), with an easier week after every 3 build weeks (coaching).
+## 2. Load: watch the single longest run (moderate)
+- More than 10% longer than the longest run of the last 30 days: 64% higher injury rate. No link with week-to-week changes. [5,205 runners, 2025](https://pubmed.ncbi.nlm.nih.gov/40623829/)
+- The weekly 10% rule did not prevent injuries in a trial with 532 novices. [Buist 2008](https://pubmed.ncbi.nlm.nih.gov/17940147/) Larger weekly jumps (20–60%) may raise risk. [Damsted 2019](https://pubmed.ncbi.nlm.nih.gov/30526231/) · [Nielsen 2014](https://pubmed.ncbi.nlm.nih.gov/25155475/)
+- Adding distance or adding intensity: no difference in injuries. [Run Clever 2018](https://pubmed.ncbi.nlm.nih.gov/29527322/)
+- **Rule:** one run at most 10% longer than the longest of the last 30 days. Weekly growth about 7% (own choice, inside the safe range). An easier week after 3 building weeks (coaching; no study found).
 
-Sources: [Single-session spike study, BJSM (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110) ·
-[JAMA summary](https://jamanetwork.com/journals/jama/fullarticle/2837357) ·
-[Review on training load and injury (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9528699) ·
-[Outside: myth of the 10 percent rule](https://www.outsideonline.com/health/running/training-advice/running-101/myth-of-the-10-percent-rule/?scope=anon)
+## 3. Intensity and paces
+- Fixed heart rate percentages fit individuals badly: the easy limit lay between 60% and 90% of maximum heart rate. [Iannetta 2020](https://pubmed.ncbi.nlm.nih.gov/31479001/)
+- The talk test is a valid way to find the easy limit (moderate). [Review 2022](https://pubmed.ncbi.nlm.nih.gov/35507232/)
+- Daniels' VDOT paces: threshold pace was right for recreational runners, interval pace a little slow (weak, 9 runners). [Scudamore 2018](https://pubmed.ncbi.nlm.nih.gov/28426511/)
+- A marathon time predicted from shorter races with Riegel's formula is at least 10 minutes too fast for half of runners. [Vickers 2016](https://pubmed.ncbi.nlm.nih.gov/27570626/) Treat any marathon prediction as optimistic.
 
-## 3. Training paces from a recent race (coaching, widely used)
-- Daniels' VDOT system converts a race result into five paces: Easy (E), Marathon (M),
-  Threshold (T), Interval (I), Repetition (R).
-  - **E:** aerobic base, recovery. **M:** marathon-specific. **T:** "comfortably hard",
-    raises the pace you can hold (~1 hour race pace). **I:** hard, ~pace you could race
-    for 10–15 min, raises VO2max. **R:** short, fast, relaxed form; speed and economy.
-- Interval running in one session: max 8% of weekly volume and max 10 km.
-- **Rule for the planner:** paces come from `tools/running.py` using Tim's most recent
-  race result (in the private profile) and are updated when a new race or time-trial result
-  arrives. Easy runs are steered by HR zone, quality runs by pace.
+## 4. Faster on 10 km and marathon
+- Intervals of at least 2 minutes and at least 15 minutes in total raise VO2max most (strong). [Wen 2019, 53 trials](https://pubmed.ncbi.nlm.nih.gov/30733142/) About 11 minutes gives 80% of the effect. [2026, 69 trials](https://pubmed.ncbi.nlm.nih.gov/42730846/) Intervals of 4 minutes or more may suit race times best. [Rosenblat 2020](https://pubmed.ncbi.nlm.nih.gov/32034701/)
+- Marathon: under 40 km a week or a longest run under 25 km goes with slower times; over 65 km a week with faster times. No link with injuries (weak, observational). [Fokkema 2020](https://pubmed.ncbi.nlm.nih.gov/32421886/)
+- Long runs stop at about 3 hours (coaching; no study found).
+- Taper: cut distance by 41–60%, keep intensity and frequency, up to 3 weeks (moderate). [Wang 2023](https://pubmed.ncbi.nlm.nih.gov/37163550/) Recreational marathon runners did best with a strict 3-week taper (weak, observational). [158,000 runners](https://pubmed.ncbi.nlm.nih.gov/34651125/)
+- After a marathon, 40 minutes at the easy limit from 48 hours on did no harm (weak, 64 runners). [2021](https://pubmed.ncbi.nlm.nih.gov/33251988/)
 
-Sources: [VDOT O2 training definitions](https://vdoto2.com/LearnMore/TrainingDefinitions) ·
-[Daniels on paces (Active)](https://www.active.com/triathlon/Articles/Proper_training_pace.htm)
+## 5. Running and strength training
+- Heavy or jumping strength training slightly improves running economy (moderate). [Llanos-Lagos 2024](https://pubmed.ncbi.nlm.nih.gov/38165636/)
+- One strength session can make running worse for hours to days (moderate). [Doma 2017](https://pubmed.ncbi.nlm.nih.gov/28702901/)
+- **Rule:** no heavy leg work the day before a hard or long run. A hard run after strength work to failure starts with a longer warm-up; with heavy legs, run easy or a T session.
 
-## 4. Faster on 10 km and marathon (coaching + moderate)
-- 10 km: alternate I sessions (e.g. 5×1000 m at I pace, 2–3 min jog) and T sessions
-  (e.g. 3×10 min at T pace, 2 min jog) on the hard day. VO2max responds best to the
-  polarized model (section 1).
-- Marathon: the long run is the key session. Guideline: long run ≈ 25–30% of weekly
-  volume and at most ~2.5–3 hours; longer adds little and raises injury risk. Without a
-  marathon planned, keep the long run easy with occasionally a few km at M pace.
+## 6. Warm-up and cool-down (weak)
+- Stretching had no clear effect on running economy. [Meta-analysis 2025](https://pubmed.ncbi.nlm.nih.gov/40442558/) Evidence that warm-ups prevent running injuries is weak.
+- **Rule:** start easy; before a hard run 10–15 min easy jog, drills and 4×20 s strides; 5–10 min easy afterwards (coaching).
 
-Sources: [Daniels via Outside, long run](https://www.outsideonline.com/health/running/training-advice/running-101/mastering-the-long-run/?scope=anon) ·
-[Strength Running, long run vs weekly mileage](https://strengthrunning.com/2016/02/how-long-should-my-long-run-be-relative-to-my-weekly-mileage/) ·
-[University of Utah Health, long run](https://healthcare.utah.edu/healthfeed/2023/02/how-train-long-run)
+## 7. Breaks, illness and beginners
+- VO2max fell 7% after 3 weeks and 16% after 8 weeks without training (weak, 7 athletes). [Coyle 1984](https://pubmed.ncbi.nlm.nih.gov/6511559/) The [VDOT table](https://news.vdoto2.com/2018/02/vdot-adjustments-time-off/) we use is close to this.
+- With little time, fitness is kept for up to 15 weeks with only 2 sessions a week, or with sessions cut to 13–26 minutes, as long as the intensity stays (moderate; not tested for both cuts together). [Spiering 2021](https://pubmed.ncbi.nlm.nih.gov/33629972/)
+- **Rule after a break:** from 10 days off, restart at [about half](https://runnersconnect.net/return-to-running/), everything easy; 75% halfway; rebuild for as long as the break lasted. After 4+ weeks: 3 min running, 1 min walking for two weeks (coaching; 10 days, 75% and the rebuild time are own choice).
+- Cold or flu lasts about 7 days on average; research on the safe return is limited. [IOC review 2022](https://pubmed.ncbi.nlm.nih.gov/34789459/) **Rule:** rest when ill, then about 40% shorter (own choice).
+- Beginners: starting with 3 instead of 6 km a week gave fewer injuries among those who followed the plan (weak, obese novices). [2018](https://pubmed.ncbi.nlm.nih.gov/30534460/) Only 27% finished a fixed Couch-to-5k, so steps must follow the runner. [2023](https://pubmed.ncbi.nlm.nih.gov/37681822/) The exact steps are own choice.
+- For health, any amount of running helps; more is not clearly better. [Pedisic 2020](https://pubmed.ncbi.nlm.nih.gov/31685526/)
 
-## 5. Running combined with strength training (moderate)
-- Combining strength and endurance training works for recreational runners and improves
-  performance and body composition. The "interference effect" (smaller strength gains)
-  shows mainly in trained people and when both are done in the same session; a gap of
-  6–24 h reduces it.
-- After hard strength work (to failure), 24–48 h of easier activity is advised
-  (coaching). No studies found on training to failure specifically.
-- **Rule for the planner:** a hard run the day after strength work to failure starts
-  with a longer warm-up; when Tim reports heavy legs, swap to a T session or easy run
-  instead of pushing intervals. A run the day after failure work otherwise stays easy.
-  Gym days are in the private profile.
+## 8. Learning from the runner
+- Adjusting training to recovery gave twice the 10 km improvement of a fixed plan: 6.2% versus 2.9% (moderate, 30 runners). [Nuuttila 2022](https://pubmed.ncbi.nlm.nih.gov/35975912/)
+- **Rule:** feel ≤ 2 twice in a row, or heart rate clearly higher than usual at the same pace → next session easier (amounts are own choice).
+- Pain: the agent plans rest and never gives medical advice; longer than a few days → physio or doctor. Running on with guidance did no harm in Achilles injuries ([trial, 38 people](https://pubmed.ncbi.nlm.nih.gov/17307888/)), but that needs a professional.
 
-Sources: [Concurrent training review 2014](https://pubmed.ncbi.nlm.nih.gov/24728927/) ·
-[Concurrent training meta-analysis, Sports Med 2021](https://link.springer.com/article/10.1007/s40279-021-01426-9) ·
-[Optimizing concurrent training (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11688070/) ·
-[TrainingPeaks: risks of concurrent training](https://trainingpeaks.com/blog/risks-of-concurrent-training/)
-
-## 6. Warm-up and cool-down (moderate for performance, coaching for injuries)
-- Dynamic warm-up (easy jog + drills such as A-skips, leg swings) improves running
-  economy in recreational runners; static stretching belongs after the run.
-- Before quality sessions: 10–15 min easy jog, drills, 4×20 s strides, start the hard
-  part shortly after. Cool-down: 5–10 min easy jog.
-- Evidence that warm-ups prevent running injuries is weak.
-
-Sources: [Dynamic stretching and running economy (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9583136)
-
-## 7. Returning after a break (coaching)
-- Fitness drops about 3% after 2 weeks and 7% after 4 weeks without running (VDOT table).
-- **Rule for the planner:** from 10 days off, restart at half the pre-break distance, everything
-  easy; 75% halfway through; rebuild for as long as the break lasted (10 days, the 75% step and the
-  rebuild time are our own choice). After 4+ weeks off: 3 min running, 1 min walking for two weeks.
-
-Sources: [VDOT adjustments for time off](https://news.vdoto2.com/2018/02/vdot-adjustments-time-off/) ·
-[RunnersConnect, return to running](https://runnersconnect.net/return-to-running/) ·
-[Marathon Handbook, return after time off](https://marathonhandbook.com/adjust-your-training-plan-after-time-off/)
-
-## 8. Learning from Tim (system rule)
-- After each run the planner compares plan vs actual (pace, HR, feel 1–5). Feel ≤ 2
-  twice in a row, or HR clearly higher than usual at the same pace → next session
-  easier. This is a safety rule, not research.
-- The agent never gives medical advice. Pain that lasts more than a few days → advise
-  Tim to see a physio or doctor and plan only easy runs or rest.
+## Proposed changes — waiting for Tim, do not apply yet
+Measured on 2026-12-04 in `coach_site/engine.js`:
+1. **Marathon build-up is too slow:** from 32 km a week and 8 km runs, 18 weeks later the longest run is only 14 km and the week 36 km. Use the full 10% step for the long run and grow the week faster, towards 25+ km and 40+ km.
+2. **Intervals are too short** below 40 km a week (3×400 m, about 6 minutes). Make it at least 11–15 minutes in repetitions of 2–4 minutes.
+3. **Talk test first**, heart rate only as support.
+4. **Marathon taper** of 3 weeks instead of 2.
+5. **Little time on the hard day:** shorter, but keep some intensity.
+6. **React to good weeks too:** build a little faster after good sessions, not only slower after heavy ones.
