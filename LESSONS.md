@@ -677,3 +677,7 @@ remember decisions and preferences across sessions.
 - Tim approved the POS letter without changes and sends it himself; Word file made.
 - He asked for "the CV that fits best": built a Dutch version in a copy of his Canva CV (`DAHcw33B-Vo`, "Tim Aarts CV - POS (Nederlands)"), because vacancy and letter are Dutch. This also gives him a Dutch CV in Canva for the first time. Original untouched; draft waits for his approval before saving and PDF export.
 - Lesson: Dutch text runs longer; the first draft overlapped in two places (profile, Sint Jacob). Check the preview after every edit round.
+
+### 2026-12-04 — POS application sent; Tim asks about full automation
+- Tim sent the POS letter and Dutch CV himself on 4 Dec. Outcome pending.
+- He wonders whether the whole application process can be automated. Max's advice: automate everything up to one ready-to-send package; keep choosing and sending with Tim. Nothing built, needs a plan and his approval.
