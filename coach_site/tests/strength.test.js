@@ -160,6 +160,9 @@ test("a full body day is never mostly legs", () => {
   for (const lift of state.lifts) {
     const legs = lift.items.filter((i) => s.isLeg(exercise(i.id))).length;
     assert.ok(legs <= lift.items.length / 2, `${lift.day}: ${legs} of ${lift.items.length}`);
+    const patterns = lift.items.map((i) => exercise(i.id).pattern);
+    assert.equal(new Set(patterns).size, patterns.length, `${lift.day}: two exercises for one movement`);
+    assert.ok(!(patterns.includes("squat") && patterns.includes("legextension")), lift.day);
   }
   assert.deepEqual(ids.filter((id) => !s.lastResult(state, id)), []);
 });

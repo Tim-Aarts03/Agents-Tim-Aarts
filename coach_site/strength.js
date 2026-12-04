@@ -19,7 +19,7 @@ const TEMPLATES = {
     title: "Hele lichaam",
     core: 4,
     // One heavy leg exercise per day, with a lighter one for the other side of the leg.
-    fits: (x) => !["squat", "hinge"].includes(x.pattern),
+    fits: (x) => !["squat", "hinge", "legcurl", "legextension"].includes(x.pattern),
     versions: [
       ["squat", "hpush", "hpull", "legcurl", "vpush", "vpull", "core", "biceps", "triceps", "calf"],
       ["hinge", "vpull", "hpush", "legextension", "hpull", "vpush", "core", "lateral", "calf", "triceps"],
@@ -237,10 +237,12 @@ export function planLift(state, date, today = date) {
   const sameRegion = (x) => items.filter((i) => region(exercise(i.id)) === region(x)).length;
   // A full body day has at most three leg exercises, or half of a long session.
   const balanced = (x) => day.type !== "full" || !isLeg(x) || sameRegion(x) + 1 <= Math.max(3, (items.length + 1) / 2);
+  // Full body: one exercise per movement; a second press or row waits for the next session.
+  const perPattern = day.type === "full" ? 1 : 2;
   let waiting = own.filter((x) => template.fits(x) && !(day.lightLegs && isLeg(x)));
   for (;;) {
     const [next] = waiting
-      .filter((x) => allowed(x) && balanced(x) && items.filter((i) => exercise(i.id).pattern === x.pattern).length < 2)
+      .filter((x) => allowed(x) && balanced(x) && items.filter((i) => exercise(i.id).pattern === x.pattern).length < perPattern)
       .sort((x, y) => longestAgo(x, y) || sameRegion(x) - sameRegion(y));
     if (!next) break;
     add(next);
