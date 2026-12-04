@@ -681,3 +681,4 @@ remember decisions and preferences across sessions.
 ### 2026-12-04 — POS application sent; Tim asks about full automation
 - Tim sent the POS letter and Dutch CV himself on 4 Dec. Outcome pending.
 - He wonders whether the whole application process can be automated. Max's advice: automate everything up to one ready-to-send package; keep choosing and sending with Tim. Nothing built, needs a plan and his approval.
+- Tim: "nu niet" (4 Dec). Do not propose it again unless he brings it up.
