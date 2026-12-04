@@ -1,6 +1,7 @@
 import * as coach from "./engine.js";
 import * as lift from "./strength-view.js";
 import { countVisit } from "./counter.js";
+import { choiceRings, enter, openingView, startRings } from "./opening.js";
 import { privacyView } from "./privacy-view.js";
 import { mergeRuns, readExport } from "./strava.js";
 import { cleanState, clear, estimateRuns, load, save } from "./state.js";
@@ -105,26 +106,21 @@ function demoSession(kind) {
   if (kind === "heavy") demo.checkins[DEMO_DAY] = "heavy";
   return coach.planSession(demo, DEMO_DAY);
 }
-function demoHtml(kind) {
-  if (choice === "strength") return lift.demoLift(kind);
+function demoHtml(kind, kindOfSport) {
+  if (kindOfSport === "strength") return lift.demoLift(kind);
   const s = demoSession(kind);
-  return `${profileFigure(s)}<div class="demo-text"><h2>${s.title}</h2><p>${s.why}</p></div>${choice === "both" ? lift.demoLift(kind) : ""}`;
+  return `${profileFigure(s)}<div class="demo-text"><h3>${s.title}</h3><p>${s.why}</p></div>`;
 }
 
-function welcomeView() {
+function choiceView() {
   return `
-  <section class="hero">
-    <div class="copy">
-      <h1>Je training staat elke keer klaar</h1>
-      <p>Je traint, vult in hoe het ging, en de volgende training past zich aan. Gratis en zonder account.</p>
-      <fieldset><legend>Wat wil je doen?</legend>
-        ${chips("choice", [["running", "Hardlopen"], ["strength", "Krachttraining"], ["both", "Allebei"]], choice)}</fieldset>
-      <a class="button primary" href="#${choice === "strength" ? "krachtstart" : "start"}">Maak mijn schema</a>
-    </div>
+  <section class="choice"><h1>Wat wil je doen?</h1>${choiceRings}</section>
+  <section class="split"><h2>Zo ziet een training eruit</h2>
     <div class="demo">
-      <div id="demo" aria-live="polite">${demoHtml("normal")}</div>
+      <div id="demo" aria-live="polite">${demoHtml("normal", "running")}</div>
+      <fieldset><legend class="sr">Voorbeeld van</legend>${chips("demo-sport", [["running", "Hardlopen"], ["strength", "Kracht"]], "running")}</fieldset>
       <fieldset><legend>Hoe is het vandaag?</legend>
-        ${chips("demo", [["normal", "Goed"], ["heavy", choice === "running" ? "Zware benen" : "Moe"], ["away", `3 weken niet ${choice === "running" ? "gelopen" : "getraind"}`]], "normal")}
+        ${chips("demo", [["normal", "Goed"], ["heavy", "Moe"], ["away", "3 weken niet getraind"]], "normal")}
       </fieldset>
     </div>
   </section>
@@ -404,6 +400,8 @@ const views = {
   vandaag: () => (strengthShown() ? lift.todayView(state, today()) : todayView()),
   voortgang: () => (strengthShown() ? lift.progressView(state, today()) : progressView()),
   instellingen: settingsView,
+  welkom: () => openingView(Boolean(state)),
+  kies: choiceView,
   start: startView,
   privacy: privacyView,
   krachtstart: () => lift.setupView(state).replace("<form", `${homeScreenNotice()}<form`),
@@ -411,11 +409,13 @@ const views = {
 
 function render(focus = false) {
   let name = location.hash.slice(1);
-  if (!state && !["start", "krachtstart", "privacy"].includes(name)) name = "";
+  if (!state && !["kies", "start", "krachtstart", "privacy"].includes(name)) name = "welkom";
   if (state && (!views[name] || (name === "start" && runs()) || (name === "krachtstart" && lifts()))) name = "vandaag";
-  const tabs = runs() && lifts() && name !== "privacy" ? `<div class="tabs" role="group" aria-label="Kies je sport">${chips("sport", [["running", "Hardlopen"], ["strength", "Kracht"]], strengthShown() ? "strength" : "running")}</div>` : "";
-  main.innerHTML = tabs + (views[name] ?? welcomeView)();
-  countVisit(name || "welkom");
+  const tabs = runs() && lifts() && !["privacy", "welkom", "kies"].includes(name) ? `<div class="tabs" role="group" aria-label="Kies je sport">${chips("sport", [["running", "Hardlopen"], ["strength", "Kracht"]], strengthShown() ? "strength" : "running")}</div>` : "";
+  main.innerHTML = tabs + views[name]();
+  document.body.classList.toggle("opening", name === "welkom");
+  startRings();
+  countVisit(name);
   nav.hidden = !state;
   document.body.classList.toggle("in-app", Boolean(state));
   for (const link of nav.children) {
@@ -567,15 +567,17 @@ async function restore(input) {
 document.addEventListener("change", (event) => {
   const { name, value, id } = event.target;
   if (lift.change(event.target)) return;
-  if (name === "choice" || name === "sport") {
-    if (name === "choice") choice = value;
-    else sport = value;
+  if (name === "sport") {
+    sport = value;
     lift.closeSession();
     render();
     document.querySelector(`[name="${name}"][value="${value}"]`).focus();
   } else if (id === "strava") loadStrava(event.target);
   else if (id === "restore" && event.target.files[0]) restore(event.target);
-  else if (name === "demo") document.querySelector("#demo").innerHTML = demoHtml(value);
+  else if (name === "demo" || name === "demo-sport") {
+    const picked = (field) => document.querySelector(`[name="${field}"]:checked`).value;
+    document.querySelector("#demo").innerHTML = demoHtml(picked("demo"), picked("demo-sport"));
+  }
   else if (name === "source") document.querySelectorAll("[data-source]").forEach((el) => { el.hidden = el.dataset.source !== value; });
   else if (name === "goal") document.querySelector("#goal-date").hidden = value === "fit";
   else if (name === "checkin") {
@@ -606,6 +608,9 @@ async function backup() {
 }
 
 document.addEventListener("click", (event) => {
+  const link = event.target.closest("a");
+  if (link?.dataset.choice) choice = link.dataset.choice;
+  if (link && "enter" in link.dataset) enter(event, link);
   const button = event.target.closest("[data-action]");
   if (!button) return;
   const { action, day } = button.dataset;

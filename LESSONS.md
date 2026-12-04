@@ -735,3 +735,8 @@ remember decisions and preferences across sessions.
 ### 2026-12-04 — Claude Pro: VAT differs per invoice
 - The November invoice had reverse-charged VAT; the December invoice (3 Dec) charges 21% VAT directly (€ 21,78 total). Booked as one expense, no separate VAT line.
 - Lesson: read the VAT line of every invoice instead of copying last month; otherwise VAT is booked twice.
+
+### 2026-12-04 — Opening screen for the coach site
+- Tim's brief: an opening screen with the moving rings of the T.A Vitality site and the name "Move Coach / Movement Coach", then running or strength, then the form, then the rest. Built in `coach_site/opening.js` (same ring timing as `site/index.template.html`); the choice screen reuses the rings (left running, right strength, overlap both).
+- Returning visitors go straight to today's training; `#welkom` always shows the opening. "Movement Coach" replaces the working title Beweegcoach until Tim confirms a name.
+- Check motion in a tab in front: a background tab skips transitions and shows old frames.

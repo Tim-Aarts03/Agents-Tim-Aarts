@@ -243,3 +243,50 @@ details[open] > summary { margin-bottom: 0.75rem; }
 @media (max-width: 40rem) {
   #lift-actions { bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- opening: same rings and tempo as the T.A Vitality site ---------- */
+
+body.opening { background: var(--inkt); }
+.opening .top, .opening footer { display: none; }
+.opening main { width: 100%; padding: 0; }
+.cover {
+  position: relative; min-height: 100svh; overflow: hidden; color: var(--kalk);
+  display: grid; place-items: center; text-align: center; padding: 5rem 1.25rem;
+}
+.rings { position: absolute; left: 50%; top: 50%; width: min(118vw, 1180px); transform: translate(-50%, -52%); overflow: visible; pointer-events: none; }
+.rings .ring { fill: none; stroke: var(--kalk); stroke-opacity: 0.16; stroke-width: 2; }
+.rings .lens { fill: var(--pruim); opacity: 0.22; }
+.rings g { transform-box: fill-box; transform-origin: center; transition: transform 1.1s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.9s cubic-bezier(0.7, 0, 0.2, 1); }
+.cover-text { position: relative; display: grid; justify-items: center; gap: 1.75rem; transition: opacity 0.6s, transform 0.9s var(--ease); }
+.cover h1 { font-size: clamp(3.4rem, 10vw, 8.25rem); line-height: 0.95; letter-spacing: -0.045em; }
+.cover .dot { color: #b48aa5; }
+.cover-text p { font-size: 1.15rem; max-width: 34ch; text-wrap: balance; color: #cfc9bf; }
+.cover-text > * { animation: appear 1.3s var(--ease) 0.45s both; }
+.cover-text > :nth-child(2) { animation-delay: 0.7s; }
+.cover-text > :nth-child(3) { animation-delay: 0.95s; }
+@keyframes appear { from { opacity: 0; transform: translateY(18px); } }
+.cover .button { background: var(--pruim); border-color: #8f5a7e; color: var(--wit); padding-inline: 2rem; }
+.cover .button:hover { background: var(--kalk); border-color: var(--kalk); color: var(--inkt); }
+.cover :focus-visible { outline-color: var(--kalk); }
+.cover-foot { position: absolute; inset: auto 1.5rem calc(0.75rem + env(safe-area-inset-bottom)); max-width: none; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: #a8a196; }
+.cover-foot a { color: inherit; padding: 0.6rem 0; }
+.leaving .cover-text, .leaving .cover-foot { opacity: 0; transform: translateY(-14px); }
+.leaving .ring, .leaving .lens { opacity: 0; }
+.leaving .left { transform: translateX(-420px) scale(2.6); }
+.leaving .right { transform: translateX(420px) scale(2.6); }
+.leaving .lens { transform: scaleX(0); transition-duration: 0.6s; }
+.through::view-transition-old(root) { animation: none; }
+.through::view-transition-new(root) { animation: through 0.9s cubic-bezier(0.7, 0, 0.2, 1); mix-blend-mode: normal; }
+@keyframes through { from { clip-path: circle(0 at 50% 48%); } to { clip-path: circle(75vmax at 50% 48%); } }
+
+.choice { display: grid; justify-items: center; gap: clamp(1.5rem, 5vw, 2.5rem); text-align: center; padding-bottom: clamp(3rem, 10vw, 6rem); }
+.choose { width: min(100%, 44rem); overflow: visible; }
+.choose a { text-decoration: none; outline: none; }
+.choose circle { fill: transparent; stroke: var(--inkt); stroke-width: 1.2; transition: fill 0.4s var(--ease); }
+.choose path { fill: var(--pruim); transition: fill 0.4s var(--ease); }
+.choose text { font: 600 9.5px "Inter Tight", Inter, system-ui, sans-serif; letter-spacing: -0.02em; text-anchor: middle; dominant-baseline: central; fill: var(--inkt); pointer-events: none; }
+.choose path + text { fill: var(--wit); }
+.choose a:hover circle, .choose a:focus-visible circle { fill: var(--blos); }
+.choose a:hover path, .choose a:focus-visible path { fill: #431733; }
+.choose a:focus-visible :is(circle, path) { stroke: var(--pruim); stroke-width: 2.5; }
+@media (max-width: 51rem) { .rings { width: 170vw; } }

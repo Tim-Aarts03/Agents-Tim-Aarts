@@ -46,7 +46,7 @@ export function demoLift(kind) {
   demo.lifts = [liftEntry(planLift(demo, "2026-11-13"), kind === "away" ? "2026-11-17" : "2026-12-01")];
   if (kind === "heavy") demo.checkins[day] = "heavy";
   const session = planLift(demo, day);
-  return `${planList(session.items.slice(0, 4))}<div class="demo-text"><h2>${session.title}</h2><p>${session.why}</p></div>`;
+  return `${planList(session.items.slice(0, 4))}<div class="demo-text"><h3>${session.title}</h3><p>${session.why}</p></div>`;
 }
 
 // ---------- setup and settings ----------
