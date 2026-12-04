@@ -1,22 +1,33 @@
+import re
 from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 
 from tools.running import (
+    GROWTH,
+    INTERVALS,
+    MARATHON_GROWTH,
+    TAPER,
+    TEMPO_BLOCKS,
+    GoalRace,
     LogRow,
     Race,
     Run,
     RunningConfig,
     all_runs,
+    easy_run_km,
     easy_share,
     easy_week_due,
+    feel_trend,
     format_duration,
     hr_zones,
     longest_recent_km,
     parse_duration,
     parse_strava_date,
     predict_race_time,
+    quality_options,
+    race_phase,
     read_log,
     read_strava_runs,
     return_phase,
@@ -25,6 +36,7 @@ from tools.running import (
     upsert_log,
     vdot,
     warnings,
+    week_target,
     weekly_km,
 )
 
@@ -159,3 +171,58 @@ def test_rebuild_lasts_as_long_as_the_break():
     later = [*runs, *(run(FRIDAY + timedelta(days=d), 5) for d in (5, 11, 17))]
     assert return_phase(later, FRIDAY + timedelta(days=12))["factor"] == 0.75
     assert return_phase(later, FRIDAY + timedelta(days=21)) is None
+
+
+def test_hard_sessions_have_long_enough_repetitions():
+    for target in (15, 30, 45, 60):
+        o = quality_options(target, training_paces(cfg().race)["sec_per_km"])
+        assert o["interval"]["minutes"] >= 2 and o["interval"]["reps"] * o["interval"]["minutes"] >= 12
+        assert o["threshold"]["reps"] * o["threshold"]["minutes"] >= 10
+
+
+def test_feel_steers_the_week_both_ways():
+    def log(*feels: int) -> list[LogRow]:
+        return [LogRow(date=FRIDAY - timedelta(days=9 - 2 * i), feel=f) for i, f in enumerate(feels)]
+
+    runs = [run(FRIDAY - timedelta(days=d), 8) for d in range(1, 35, 2)]
+    trends = [feel_trend(log(*f), FRIDAY) for f in ((2, 2), (4, 4, 2), (3, 4, 4), (4, 4, 5))]
+    assert trends == ["tired", "heavy", "normal", "good"]
+    targets = [week_target(runs, FRIDAY, t, False, None) for t in trends]
+    assert targets == sorted(targets) and len(set(targets)) == 4
+
+
+def test_marathon_taper_takes_three_weeks_then_recovery():
+    goal = GoalRace(distance_km=42.195, date=FRIDAY)
+    phases = [race_phase(goal, FRIDAY - timedelta(days=d)) for d in (22, 21, 14, 7, 0, -5)]
+    assert phases[0] is None
+    assert [p["factor"] for p in phases[1:]] == [0.8, 0.6, 0.45, 0.0, 0.5]
+
+
+def test_marathon_build_up_uses_the_full_safe_step():
+    runs = [run(FRIDAY - timedelta(days=d), 12 if d % 7 == 4 else 8) for d in range(1, 35, 2)]
+    config = cfg()
+    config.goal_race = GoalRace(distance_km=42.195, date=FRIDAY + timedelta(weeks=15))
+    log = [LogRow(date=FRIDAY - timedelta(days=2), feel=3)]
+    s = status(config, runs, log, FRIDAY)
+    assert s["long_run_km"] <= s["max_single_run_km"] == 13.2
+    if not s["easy_week_due"]:
+        assert s["long_run_km"] == 13.2
+
+
+def test_same_rules_as_the_website():
+    js = (Path(__file__).parent.parent / "coach_site" / "engine.js").read_text(encoding="utf-8")
+
+    def numbers(start: str) -> list[float]:
+        line = next(x for x in js.splitlines() if x.startswith(start))
+        return [float(n) for n in re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?!\w)", line.split("=", 1)[1])]
+
+    assert numbers("const INTERVALS") == [n for o in INTERVALS for n in o]
+    assert numbers("const TEMPO_BLOCKS") == [n for o in TEMPO_BLOCKS for n in o]
+    assert numbers("const TAPER") == TAPER["short"] + TAPER["marathon"]
+    assert numbers("const GROWTH") == [*GROWTH, *GROWTH, *MARATHON_GROWTH]
+
+
+def test_easy_runs_fill_what_is_left_of_the_week():
+    assert easy_run_km(cfg(), 32.0, 21.0, FRIDAY, 13.0) == 5.5  # Friday and Sunday left
+    assert easy_run_km(cfg(), 32.0, 0.0, FRIDAY, 13.0) == 7.0  # missed runs are not made up
+    assert easy_run_km(cfg(), 32.0, 40.0, FRIDAY, 13.0) == 4.0

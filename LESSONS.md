@@ -725,4 +725,4 @@ remember decisions and preferences across sessions.
 
 ### 2026-12-04 — Running rules checked against research
 - Tim asked whether running is as well researched as strength, with nothing guessed. It was not: 11 studies versus about 20. `knowledge/running_principles.md` is now rebuilt from PubMed abstracts, with every own choice marked as such.
-- Lesson: researching the rules was not enough; measuring what the engine prescribes showed the marathon build-up stops at 14 km and intervals are too short. Always compare output with the evidence, not only the rules. Six changes wait for Tim's approval.
+- Lesson: researching the rules was not enough; measuring what the engine prescribes showed the marathon build-up stops at 14 km and intervals are too short. Always compare output with the evidence, not only the rules. Tim approved the six changes; they are in `coach_site/engine.js` and in `tools/running.py` + his own planner. A test keeps both equal: change them together.

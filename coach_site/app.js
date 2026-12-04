@@ -67,7 +67,7 @@ function profileFigure(session) {
 }
 
 const blocksList = (session) => `<dl class="blocks">${session.blocks.map((b) => `
-  <div><dt>${b.name}</dt><dd>${b.what}</dd><dd class="how">Tempo: ${b.pace}. Hartslag: ${b.hr}.</dd></div>`).join("")}</dl>`;
+  <div><dt>${b.name}</dt><dd>${b.what}</dd><dd class="how">Tempo: ${b.pace}. Inspanning: ${b.hr}.</dd></div>`).join("")}</dl>`;
 
 const stravaHelp = `<details>
   <summary>Hoe kom ik aan mijn Strava-bestand?</summary>

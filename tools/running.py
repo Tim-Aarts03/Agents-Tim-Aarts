@@ -27,6 +27,16 @@ SPIKE_LIMIT = 1.10  # single run > 110% of longest run in 30 days raises injury 
 SPIKE_WINDOW_DAYS = 30
 BUILD_WEEKS_BEFORE_EASY = 3  # coaching rule: an easier week after three build weeks
 EASY_WEEK_FACTOR = 0.75
+# The rules below mirror coach_site/engine.js; change both together.
+GROWTH = (1.07, 1.10)  # weekly growth: normal, after good runs
+MARATHON_GROWTH = (1.10, 1.15)
+VOLUME_CEILING_KM = 40.0  # no further growth without a marathon date (own choice)
+MARATHON_CEILING_KM = 65.0
+TAPER = {"short": [0.5], "marathon": [0.45, 0.6, 0.8]}  # share of normal distance, last week first
+MAX_LONG_MINUTES = 180
+# Repetitions, minutes hard, minutes jogging between.
+INTERVALS = [(5, 4, 3.0), (4, 4, 3.0), (5, 3, 2.0), (6, 2, 1.5)]
+TEMPO_BLOCKS = [(3, 10, 2.0), (3, 8, 2.0), (2, 8, 2.0), (2, 5, 2.0)]
 BREAK_DAYS = 10  # from this many days off, training restarts at half distance
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 DUTCH_MONTHS = {
@@ -45,6 +55,11 @@ class Race(BaseModel):
     date: date
 
 
+class GoalRace(BaseModel):
+    distance_km: float = Field(gt=0)
+    date: date
+
+
 class RunningConfig(BaseModel):
     race: Race
     max_hr: int = Field(gt=100, lt=240)
@@ -53,6 +68,7 @@ class RunningConfig(BaseModel):
     gym_days: dict[str, str]
     easy_km: float = Field(gt=0)
     strava_export: str | None = None
+    goal_race: GoalRace | None = None
 
 
 class Run(BaseModel):
@@ -347,6 +363,88 @@ def warnings(runs: list[Run], log: list[LogRow], today: date) -> list[str]:
     return out
 
 
+def feel_trend(log: list[LogRow], today: date) -> str:
+    """'tired' (last two heavy), 'heavy' (last one, hard sessions aside), 'good' (last three), else 'normal'."""
+    rated = [r for r in sorted(log, key=lambda r: r.date) if r.feel and r.date < today]
+    feels = [r.feel for r in rated]
+    if len(feels) >= 2 and max(feels[-2:]) <= 2:
+        return "tired"
+    if feels and feels[-1] <= 2 and rated[-1].session_type != "quality":
+        return "heavy"
+    return "good" if len(feels) >= 3 and min(feels[-3:]) >= 4 else "normal"
+
+
+def race_phase(goal: GoalRace | None, today: date) -> dict | None:
+    """Taper before and recovery after the goal race; None outside those weeks."""
+    if not goal:
+        return None
+    marathon = goal.distance_km >= 40
+    steps = TAPER["marathon" if marathon else "short"]
+    left = (goal.date - today).days
+    start = goal.date - timedelta(weeks=len(steps))
+    if left == 0:
+        return {"phase": "race day", "factor": 0.0, "start": start}
+    if 0 < left <= 7 * len(steps):
+        return {"phase": "taper", "factor": steps[math.ceil(left / 7) - 1], "start": start}
+    if marathon and -14 <= left < 0:
+        return {"phase": "recovery", "factor": 0.5, "start": start}
+    return None
+
+
+def week_target(runs: list[Run], today: date, trend: str, easy_week: bool, goal: GoalRace | None) -> float:
+    """Distance for this week, from the two fullest of the last four complete weeks."""
+    phase = race_phase(goal, today)
+    weeks = weekly_km(runs, phase["start"] if phase else today)
+    base = sum(sorted((w["km"] for w in weeks), reverse=True)[:2]) / 2
+    marathon = bool(goal and goal.distance_km >= 40 and goal.date > today)
+    if phase:
+        factor = phase["factor"]
+    elif easy_week:
+        factor = EASY_WEEK_FACTOR
+    elif trend == "tired":
+        factor = 0.85
+    elif trend == "heavy" or base >= (MARATHON_CEILING_KM if marathon else VOLUME_CEILING_KM):
+        factor = 1.0
+    else:
+        factor = (MARATHON_GROWTH if marathon else GROWTH)[trend == "good"]
+    return round(base * factor, 1)
+
+
+def long_run_km(target: float, longest: float, easy_sec: float, limit: float | None, building_marathon: bool) -> float:
+    """Long run for this week: 40% of the week, or a full 10% step while building to a marathon."""
+    km = min(longest * SPIKE_LIMIT, target * 0.5, 32.0) if building_marathon else target * 0.4
+    km = min(km, MAX_LONG_MINUTES * 60 / easy_sec, limit if limit is not None else km)
+    return math.floor(km * 10 + 1e-9) / 10
+
+
+def easy_run_km(cfg: RunningConfig, target: float, done: float, today: date, limit: float | None) -> float:
+    """What is left of the week, spread over the remaining run days."""
+    days_left = sum(day in cfg.run_days for day in WEEKDAYS[today.weekday():])
+    km = min((target - done) / max(days_left, 1), max(cfg.easy_km, target * 0.22))
+    km = max(km, 4.0)
+    return math.floor(min(km, limit if limit is not None else km) * 2 + 1e-9) / 2
+
+
+def quality_options(target: float, paces: dict[str, int]) -> dict[str, dict]:
+    """Hard part of the interval, threshold and short (little time) session, with a spec for `total`."""
+    def build(option: tuple[int, int, float], pace: str) -> dict:
+        reps, minutes, rest = option
+        work, jog = minutes * 60 / paces[pace], rest * 60 / paces["easy_slow"]
+        return {"reps": reps, "minutes": minutes, "rest_minutes": rest, "pace": format_pace(paces[pace]),
+                "km_per_rep": round(work, 2), "total_spec": f"{reps}x{work:.2f}:{pace},{reps - 1}x{jog:.2f}:jog"}
+
+    def fitting(options: list[tuple[int, int, float]], pace: str) -> tuple[int, int, float]:
+        budget = target * 0.12 * paces[pace] / 60
+        return next((o for o in options if o[0] * o[1] <= budget), options[-1])
+
+    return {
+        "interval": build(fitting(INTERVALS, "interval"), "interval"),
+        "threshold": build(fitting(TEMPO_BLOCKS, "threshold"), "threshold"),
+        "short_interval": build((5, 2, 1.0), "interval"),
+        "short_threshold": build((2, 5, 1.0), "threshold"),
+    }
+
+
 def status(cfg: RunningConfig, runs: list[Run], log: list[LogRow], today: date) -> dict:
     weekday = WEEKDAYS[today.weekday()]
     yesterday = WEEKDAYS[(today.weekday() - 1) % 7]
@@ -366,6 +464,14 @@ def status(cfg: RunningConfig, runs: list[Run], log: list[LogRow], today: date) 
     limits = [longest * SPIKE_LIMIT] if longest else []
     if back:
         limits.append(back["max_km"])
+    limit = round(min(limits), 1) if limits else None
+    trend = feel_trend(log, today)
+    easy_week = easy_week_due(weeks)
+    phase = race_phase(cfg.goal_race, today)
+    target = week_target(runs, today, trend, easy_week, cfg.goal_race)
+    paces = training_paces(cfg.race)
+    marathon = bool(cfg.goal_race and cfg.goal_race.distance_km >= 40 and cfg.goal_race.date > today)
+    building = marathon and not (phase or back or easy_week or trend == "tired")
     return {
         "date": today.isoformat(),
         "weekday": weekday,
@@ -374,16 +480,21 @@ def status(cfg: RunningConfig, runs: list[Run], log: list[LogRow], today: date) 
         "gym_today": cfg.gym_days.get(weekday),
         "gym_tomorrow": cfg.gym_days.get(WEEKDAYS[(today.weekday() + 1) % 7]),
         "longest_run_30d_km": round(longest, 1),
-        "max_single_run_km": round(min(limits), 1) if limits else None,
+        "max_single_run_km": limit,
+        "feel_trend": trend,
+        "race_phase": {k: phase[k] for k in ("phase", "factor")} if phase else None,
+        "week_target_km": None if back else target,
+        "long_run_km": None if back else long_run_km(target, longest, paces["sec_per_km"]["easy_slow"], limit, building),
+        "easy_run_km": None if back else easy_run_km(cfg, target, this_week, today, limit),
+        "quality_options": None if back else quality_options(target, paces["sec_per_km"]),
         "return_after_break": back,
         "km_this_week_so_far": this_week,
         "last_weeks": weeks,
-        "easy_week_due": easy_week_due(weeks),
-        "easy_week_target_km": round(weeks[-1]["km"] * EASY_WEEK_FACTOR, 1) if weeks else None,
+        "easy_week_due": easy_week,
         "easy_share_28d": easy_share(runs, today, easy_max),
         "easy_hr_max": easy_max,
         "hr_zones": hr_zones(cfg.max_hr, cfg.zone_pct),
-        "paces": training_paces(cfg.race)["pace"],
+        "paces": paces["pace"],
         "last_runs": last_runs,
         "plan_vs_actual": plan_vs_actual,
         "warnings": warnings(runs, log, today),
@@ -393,7 +504,7 @@ def status(cfg: RunningConfig, runs: list[Run], log: list[LogRow], today: date) 
 def segments_total(spec: str) -> dict:
     """'2:easy_fast,5x1:interval,5x0.4:jog' -> total km and duration.
 
-    Each part is `<km>:<pace-name or m:ss>`, optionally `<n>x<km>`.
+    Each part is `<km>:<pace-name or m:ss>`, optionally `<n>x<km>`; `15min:<pace>` gives a duration.
     """
     cfg = load_config()
     paces = training_paces(cfg.race)["sec_per_km"]
@@ -402,8 +513,9 @@ def segments_total(spec: str) -> dict:
     for part in spec.split(","):
         dist, pace = part.strip().split(":", 1)
         reps, _, km = dist.partition("x") if "x" in dist else ("1", "", dist)
-        km_total = int(reps) * float(km)
         sec = paces[pace] if pace in paces else parse_duration(pace)
+        one = float(km[:-3]) * 60 / sec if km.endswith("min") else float(km)
+        km_total = int(reps) * one
         total_km += km_total
         total_s += km_total * sec
     return {"km": round(total_km, 2), "duration": format_duration(total_s)}

@@ -11,6 +11,10 @@ const RESTART_DAYS = 56;
 const ZONE_PCT = [50, 60, 70, 80, 90, 100];
 // Weekly km above which the coach stops adding volume (our own choice, not research).
 const VOLUME_CEILING = { fit: 25, "10k": 40, marathon: 65 };
+// Weekly growth, normal and when the last runs felt good. Own choice; research sees more injuries above 20%.
+const GROWTH = { fit: [1.07, 1.1], "10k": [1.07, 1.1], marathon: [1.1, 1.15] };
+// Distance per week before the race, last week first. Studies: 41 to 60% less, step by step.
+const TAPER = { "10k": [0.5], marathon: [0.45, 0.6, 0.8] };
 
 // Minutes run, minutes walk, repetitions. Own progression in the style of start-to-run schemes.
 export const WALK_RUN_STEPS = [
@@ -56,6 +60,11 @@ export const formatKm = (km) => String(Math.round(km * 10) / 10).replace(".", ",
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 const floorKm = (km) => (km >= 5 ? Math.floor(km * 2 + 1e-9) / 2 : Math.floor(km * 10 + 1e-9) / 10);
+/** Nearest half kilometre, but never above the limit. */
+const roundKm = (km, limit) => {
+  const near = km >= 5 ? Math.round(km * 2) / 2 : Math.round(km * 10) / 10;
+  return near <= limit ? near : floorKm(Math.min(km, limit));
+};
 
 // ---------- Daniels / Gilbert VDOT ----------
 
@@ -257,6 +266,12 @@ function tired(history) {
   return feels.length === 2 && feels.every((r) => r.feel <= 2);
 }
 
+/** The last three rated runs all felt good. */
+function feelsGood(history) {
+  const feels = history.filter((r) => r.feel).slice(-3);
+  return feels.length === 3 && feels.every((r) => r.feel >= 4);
+}
+
 /** Step in the walk-run programme, or null for someone who can already run continuously. */
 export function walkRunStep(state, today) {
   const history = currentHistory(state.runs, today);
@@ -272,6 +287,12 @@ export function walkRunStep(state, today) {
   return last.step + 1 < WALK_RUN_STEPS.length ? last.step + 1 : null;
 }
 
+/** Seconds per km someone really runs lately, hard sessions left out; null when unknown. */
+function usualPace(runs, today) {
+  const recent = runs.filter((r) => r.km >= 3 && r.time_s && r.plannedType !== "quality" && daysBetween(r.day, today) <= 60);
+  return recent.length ? median(recent.map((r) => r.time_s / r.km)) : null;
+}
+
 // ---------- session building ----------
 
 function context(state, today, fitness) {
@@ -285,8 +306,9 @@ function context(state, today, fitness) {
 }
 
 const TALK = "je kunt in hele zinnen praten";
-const easyHr = (ctx) => (ctx.easyMax ? `onder ${ctx.easyMax}` : TALK);
-const hardHr = (ctx, from, to) => (ctx.zones ? `${ctx.zones[from - 1].low} tot ${ctx.zones[to - 1].high}` : "je kunt alleen losse woorden zeggen");
+// Talking comes first: fixed heart rate zones fit many people badly.
+const easyHr = (ctx) => TALK + (ctx.easyMax ? ` (hartslag meestal onder ${ctx.easyMax})` : "");
+const hardHr = (ctx, from, to) => (from === to ? "je kunt een paar woorden per keer zeggen" : "je kunt alleen losse woorden zeggen") + (ctx.zones ? ` (hartslag meestal ${ctx.zones[from - 1].low} tot ${ctx.zones[to - 1].high})` : "");
 
 function easySession(type, km, ctx, { walkBreaks = false, strides = false } = {}) {
   const minutes = [(km * ctx.paces.easyFast) / 60, (km * ctx.slow) / 60];
@@ -303,10 +325,10 @@ function easySession(type, km, ctx, { walkBreaks = false, strides = false } = {}
   ];
   const segments = [{ min: warm, zone: 1 }, { min: total - warm, zone: 2 }];
   if (strides) {
-    blocks.push({ name: "Versnellen", what: "4 keer 20 seconden soepel versnellen, steeds 1 minuut wandelen", pace: "vlot, niet sprinten", hr: "niet op letten" });
+    blocks.push({ name: "Versnellen", what: "4 keer 20 seconden soepel versnellen, steeds 1 minuut wandelen", pace: "vlot, niet sprinten", hr: "soepel" });
     for (let i = 0; i < 4; i++) segments.push({ min: 0.4, zone: 4 }, { min: 1, zone: 1 });
   }
-  blocks.push({ name: "Cooling-down", what: "5 minuten uitwandelen", pace: "wandelen", hr: "zakt vanzelf" });
+  blocks.push({ name: "Cooling-down", what: "5 minuten uitwandelen", pace: "wandelen", hr: "heel licht" });
   segments.push({ min: 5, zone: 1 });
   return {
     type, km, blocks, segments,
@@ -315,46 +337,51 @@ function easySession(type, km, ctx, { walkBreaks = false, strides = false } = {}
   };
 }
 
-function qualitySession(date, target, ctx, extraWarmup) {
-  const warmKm = extraWarmup ? 3 : 2;
-  const coolKm = 1;
-  const { interval, threshold } = ctx.paces;
-  let work;
-  if (Math.floor(daysBetween("2024-01-01", date) / 7) % 2 === 0) {
-    const budget = Math.min(10, target * 0.08);
-    const metres = budget >= 4 ? 1000 : budget >= 2.4 ? 800 : 400;
-    const reps = Math.min(metres === 1000 ? 6 : 8, Math.floor((budget * 1000) / metres + 1e-9));
-    if (reps < 3) return null;
-    work = {
-      title: "Intervallen", text: `${reps} keer ${metres} meter hard`, reps, km: metres / 1000,
-      min: ((metres / 1000) * interval) / 60, rest: { 1000: 2.5, 800: 2, 400: 1.5 }[metres],
-      zone: 5, pace: interval, hr: hardHr(ctx, 4, 5),
-    };
-  } else {
-    const option = [[3, 10], [3, 8], [2, 8], [2, 5]].find(([n, m]) => n * m <= (target * 0.1 * threshold) / 60);
-    if (!option) return null;
-    const [reps, min] = option;
-    work = {
-      title: "Tempoblokken", text: `${reps} keer ${min} minuten stevig doorlopen`, reps, km: (min * 60) / threshold,
-      min, rest: 2, zone: 4, pace: threshold, hr: hardHr(ctx, 4, 4),
-    };
+// Repetitions, minutes hard, minutes easy between. Research: at least 2 minutes each, 11 to 15+ in total.
+const INTERVALS = [[5, 4, 3], [4, 4, 3], [5, 3, 2], [6, 2, 1.5]];
+const TEMPO_BLOCKS = [[3, 10, 2], [3, 8, 2], [2, 8, 2], [2, 5, 2]];
+
+/** The hard session of the week; `limit` is the longest safe distance, `share` this day's part of the week. */
+function qualitySession(date, target, ctx, { extraWarmup = false, short = false, limit = Infinity, share = 0 } = {}) {
+  const intervals = Math.floor(daysBetween("2024-01-01", date) / 7) % 2 === 0;
+  const pace = intervals ? ctx.paces.interval : ctx.paces.threshold;
+  // A small share of the weekly distance, so the rest of the week stays easy (own choice).
+  const budget = (target * 0.12 * pace) / 60;
+  const fits = (list) => list.find(([n, m]) => n * m <= budget);
+  let option = intervals ? fits(INTERVALS) ?? INTERVALS.at(-1) : fits(TEMPO_BLOCKS);
+  if (short) option = intervals ? [5, 2, 1] : [2, 5, 1];
+  if (!option) return null;
+  const [reps, min, rest] = option;
+  const coreKm = (reps * min * 60) / pace + ((reps - 1) * rest * 60) / ctx.slow;
+  let warmKm = extraWarmup ? 3 : 2;
+  let coolKm = 1;
+  if (warmKm + coolKm + coreKm > limit) [warmKm, coolKm] = [extraWarmup ? 2 : 1, 0.5];
+  if (warmKm + coolKm + coreKm > limit) return null;
+  // Easy kilometres around the hard part keep this day growing with the rest of the week.
+  const extra = Math.max(0, Math.min(4, Math.min(share, limit) - warmKm - coolKm - coreKm));
+  if (!short) {
+    warmKm += Math.floor(extra) / 2;
+    coolKm += Math.floor(extra) / 2;
   }
-  const segments = [{ min: (warmKm * ctx.slow) / 60, zone: 2 }];
-  for (let i = 0; i < work.reps; i++) {
-    segments.push({ min: work.min, zone: work.zone });
-    if (i < work.reps - 1) segments.push({ min: work.rest, zone: 1 });
+  const warmMin = short ? 8 : (warmKm * ctx.slow) / 60;
+  const coolMin = short ? 4 : (coolKm * ctx.slow) / 60;
+  const zone = intervals ? 5 : 4;
+  const segments = [{ min: warmMin, zone: 2 }];
+  for (let i = 0; i < reps; i++) {
+    segments.push({ min, zone });
+    if (i < reps - 1) segments.push({ min: rest, zone: 1 });
   }
-  segments.push({ min: (coolKm * ctx.slow) / 60, zone: 1 });
+  segments.push({ min: coolMin, zone: 1 });
   const total = Math.round(sum(segments.map((s) => s.min)));
-  const restKm = ((work.reps - 1) * work.rest * 60) / ctx.slow;
+  const km = coreKm + ((warmMin + coolMin) * 60) / ctx.slow;
   return {
-    type: "quality", title: work.title, segments, minutes: [total, total],
-    km: Math.round((warmKm + coolKm + work.reps * work.km + restKm) * 10) / 10,
+    type: "quality", title: intervals ? "Intervallen" : "Tempoblokken", segments, minutes: [total, total],
+    km: Math.round(km * 10) / 10,
     blocks: [
-      { name: "Warming-up", what: `${warmKm} km rustig, daarna 4 korte versnellingen`, pace: "rustig", hr: easyHr(ctx) },
-      { name: "Kern", what: work.text, pace: formatPace(work.pace), hr: work.hr },
-      { name: "Herstel", what: `${formatKm(work.rest)} minuten dribbelen tussen de herhalingen`, pace: "heel rustig", hr: "laten zakken" },
-      { name: "Cooling-down", what: `${coolKm} km rustig uitlopen`, pace: "rustig", hr: easyHr(ctx) },
+      { name: "Warming-up", what: short ? "8 minuten rustig" : `${formatKm(warmKm)} km rustig, daarna 4 korte versnellingen`, pace: "rustig", hr: easyHr(ctx) },
+      { name: "Kern", what: `${reps} keer ${min} minuten ${intervals ? "hard" : "stevig doorlopen"}`, pace: `ongeveer ${formatPace(pace)}`, hr: hardHr(ctx, 4, zone) },
+      { name: "Herstel", what: `${formatKm(rest)} ${rest === 1 ? "minuut" : "minuten"} dribbelen tussen de herhalingen`, pace: "heel rustig", hr: "tot je weer rustig ademt" },
+      { name: "Cooling-down", what: short ? "4 minuten uitlopen" : `${formatKm(coolKm)} km rustig uitlopen`, pace: "rustig", hr: easyHr(ctx) },
     ],
   };
 }
@@ -374,7 +401,7 @@ function walkRunSession(step, scale) {
     type: "walkrun", step, km: null, minutes: [total, total], segments,
     title: s.walk ? "Lopen en wandelen" : "Aan één stuk lopen",
     blocks: [
-      { name: "Warming-up", what: "5 minuten stevig wandelen", pace: "wandelen", hr: "rustig" },
+      { name: "Warming-up", what: "5 minuten stevig wandelen", pace: "wandelen", hr: "licht" },
       {
         name: "Kern",
         what: s.walk && reps > 1
@@ -382,7 +409,7 @@ function walkRunSession(step, scale) {
           : `${formatKm(run)} minuten rustig achter elkaar lopen`,
         pace: "zo langzaam als je wilt", hr: TALK,
       },
-      { name: "Cooling-down", what: "5 minuten uitwandelen", pace: "wandelen", hr: "zakt vanzelf" },
+      { name: "Cooling-down", what: "5 minuten uitwandelen", pace: "wandelen", hr: "heel licht" },
     ],
   };
 }
@@ -393,10 +420,11 @@ function racePhase(profile, date) {
   if (!profile.goalDate || profile.goal === "fit") return { factor: 1 };
   const marathon = profile.goal === "marathon";
   const left = daysBetween(date, profile.goalDate);
-  const taper = marathon ? 14 : 7;
+  const steps = TAPER[profile.goal];
+  const taper = steps.length * 7;
   const baseDate = addDays(profile.goalDate, -taper);
   if (left === 0) return { race: true, factor: 1 };
-  if (left > 0 && left <= taper) return { factor: left > 7 ? 0.7 : 0.5, tapering: true, close: left <= 3, baseDate };
+  if (left > 0 && left <= taper) return { factor: steps[Math.ceil(left / 7) - 1], tapering: true, close: left <= 3, baseDate };
   if (left < 0 && left >= -14 && marathon) return { factor: 0.5, recovering: true, baseDate };
   return { factor: 1 };
 }
@@ -455,9 +483,11 @@ export function planSession(state, date, today = date) {
   const back = returnPhase(history, today);
   const base = back ? back.weeklyKm : baseVolume(history, race.baseDate ?? mondayOf(date < today ? date : today));
   const isTired = tired(history);
+  const good = feelsGood(history);
+  const hardLast = last?.feel <= 2 && last.plannedType !== "quality";
   const easyWeek = !back && !race.baseDate && easyWeekDue(history, mondayOf(date));
   const growing = base < VOLUME_CEILING[profile.goal];
-  const target = base * (back ? back.factor : race.baseDate ? race.factor : easyWeek ? 0.75 : isTired ? 0.85 : growing ? 1.07 : 1);
+  const target = base * (back ? back.factor : race.baseDate ? race.factor : easyWeek ? 0.75 : isTired ? 0.85 : growing && !hardLast ? GROWTH[profile.goal][good ? 1 : 0] : 1);
 
   const recent = between(history, addDays(today, -SPIKE_DAYS), addDays(today, 1));
   const longest = Math.max(0, ...recent.map((r) => r.km));
@@ -466,38 +496,50 @@ export function planSession(state, date, today = date) {
   if (back) cap = Math.min(cap, back.longestKm * back.factor);
 
   const weight = { easy: 1, quality: 1, long: 1.5 };
-  let km = (target * weight[role]) / sum(Object.values(weekRoles(profile)).map((r) => weight[r]));
-  if (role === "long" && profile.goal === "marathon" && !back && !race.baseDate && !easyWeek && !isTired) {
-    km = Math.max(km, Math.min(longest * 1.07, target * 0.45, 32));
+  const roles = Object.values(weekRoles(profile));
+  const unit = target / sum(roles.map((r) => weight[r]));
+  let km = unit * weight[role];
+  if (roles.includes("long") && profile.goal === "marathon" && !back && !race.baseDate && !easyWeek && !isTired) {
+    const long = Math.max(unit * weight.long, Math.min(longest * SPIKE_LIMIT, target * 0.5, 32));
+    km = role === "long" ? long : (target - long) / (roles.length - 1);
   }
   const maxMinutes = profile.goal === "marathon" ? 180 : 150;
-  km = Math.min(Math.max(km, 3), cap, (maxMinutes * 60) / ctx.slow) * scale;
-  if (checkin === "time") km = Math.min(km, (25 * 60) / ctx.slow);
-  km = Math.max(1, floorKm(km));
+  const maxKm = (maxMinutes * 60) / (usualPace(history, today) ?? ctx.slow);
+  const limit = Math.min(cap, maxKm, checkin === "time" ? (25 * 60) / ctx.slow : Infinity);
+  km = Math.min(Math.max(km, 3), limit) * scale;
+  // Half kilometres would cost a marathon build-up several kilometres on the long run.
+  const exact = role === "long" && profile.goal === "marathon" && !back && !race.baseDate;
+  km = Math.max(1, exact ? Math.floor(km * 10 + 1e-9) / 10 : roundKm(km, limit));
 
-  const fresh = role === "quality" && !back && !careful && !isTired && !checkin && !race.recovering && !race.close;
+  const short = checkin === "time";
+  const fresh = role === "quality" && !back && !careful && !isTired && (!checkin || short) && !race.recovering && !race.close;
   const steady = between(history, addDays(today, -28), addDays(today, 1)).length >= 6;
   const gymYesterday = profile.gymDays.includes(weekday(addDays(date, -1)));
-  let session = fresh && steady && target >= 15 ? qualitySession(date, target, ctx, gymYesterday) : null;
-  if (session && session.km > cap) session = null;
-  session ??= easySession(role === "long" ? "long" : "easy", km, ctx, { walkBreaks: back?.walkBreaks, strides: fresh });
+  let session = fresh && steady && target >= 15
+    ? qualitySession(date, target, ctx, { extraWarmup: gymYesterday, short, limit: cap, share: km })
+    : null;
+  session ??= easySession(role === "long" ? "long" : "easy", km, ctx, { walkBreaks: back?.walkBreaks, strides: fresh && !short });
 
   if (backFromPain) session.why = "Je pijn is weg. Vandaag kort en rustig, om te voelen hoe het gaat.";
   else if (recentlySick) session.why = "Je was ziek. Vandaag kort en rustig, om weer op gang te komen.";
   else if (back?.waiting) session.why = `Welkom terug. Je liep ${back.length} dagen niet, dus we beginnen op de helft.`;
   else if (checkin === "heavy") session.why = "Je benen zijn zwaar, dus vandaag korter en rustig.";
+  else if (short && session.type === "quality") session.why = "Weinig tijd, dus kort maar wel hard. Zo houd je je conditie vast.";
   else if (checkin === "time") session.why = "Weinig tijd, dus maximaal een half uur. Dat telt ook.";
   else if (back) session.why = `Je bouwt op na ${back.length} dagen pauze. Alles blijft nog rustig.`;
   else if (race.tapering) session.why = "Je wedstrijd komt eraan. Minder kilometers, zodat je fris start.";
   else if (race.recovering) session.why = "Je herstelt van je marathon. Rustig en kort.";
   else if (isTired) session.why = "De laatste twee keer waren zwaar, dus we doen het rustiger aan.";
+  else if (easyWeek && session.type === "quality") session.why = "Een rustige week: je loopt minder kilometers, maar wel een stukje hard.";
   else if (easyWeek) session.why = "Dit is een rustige week, zodat je lichaam de vorige weken kan verwerken.";
   else if (session.type === "quality") session.why = "De enige zware training van deze week. Hier word je sneller van.";
+  else if (growing && hardLast) session.why = "De vorige keer was zwaar, dus je doet er nu niets bij.";
+  else if (growing && good) session.why = "De laatste trainingen gingen goed, dus je mag iets meer.";
   else if (role === "long") session.why = "Je langste loop van de week. Hiermee bouw je uithoudingsvermogen op.";
   else session.why = "Rustig lopen is de basis. Het moet makkelijk voelen.";
 
   if (last?.hr && ctx.easyMax && last.hr > ctx.easyMax && last.plannedType !== "quality" && session.type !== "quality") {
-    notes.push(`Vorige keer was je hartslag gemiddeld ${Math.round(last.hr)}. Blijf vandaag onder ${ctx.easyMax}, ook als dat langzaam voelt.`);
+    notes.push(`Vorige keer was je hartslag gemiddeld ${Math.round(last.hr)}. Loop vandaag zo rustig dat je in hele zinnen kunt praten, ook als dat langzaam voelt.`);
   }
   if (gymYesterday && session.type === "quality") notes.push("Gisteren deed je krachttraining. Zijn je benen zwaar? Kies dan 'Zware benen'.");
   return { ...session, notes };
@@ -516,15 +558,16 @@ export function goalAdvice(state, today) {
   const { goal, goalDate } = state.profile;
   if (goal !== "marathon" || !goalDate || goalDate <= today || daysBetween(today, goalDate) > 400) return null;
   const test = { ...state, runs: [...state.runs], checkins: {}, painClearedOn: today };
+  const pace = usualPace(state.runs, today) ?? 400;
   let longest = 0;
-  for (let d = today; d < addDays(goalDate, -14); d = addDays(d, 1)) {
+  for (let d = today; d < addDays(goalDate, -7 * TAPER.marathon.length); d = addDays(d, 1)) {
     const s = planSession(test, d);
     if (s.type === "rest") continue;
     const km = s.km || 3;
     longest = Math.max(longest, km);
-    // Close to three hours is long enough, however slow: longer adds little and raises injury risk.
-    if (km >= 26 || s.minutes[1] >= 165) return null;
-    test.runs.push({ day: d, km, time_s: km * 400, feel: 4, step: s.step, plannedType: s.type });
+    // Studies: slower marathons below 25 km. Close to three hours is long enough, however slow.
+    if (km >= 25 || km * pace >= 165 * 60) return null;
+    test.runs.push({ day: d, km, time_s: km * pace, feel: 3, step: s.step, plannedType: s.type });
   }
   return longest < 5
     ? "Je marathon is te dichtbij voor een veilige opbouw. Kies een latere datum."

@@ -148,6 +148,60 @@ test("marathon: taper, race day and a warning for a date that is too close", () 
   assert.equal(e.goalAdvice(state, TODAY), null);
 });
 
+/** Follows the plan day by day; returns the longest run per week. */
+function follow(state, weeks, feel = 3) {
+  const longest = [];
+  for (let i = 0; i < weeks * 7; i++) {
+    const day = e.addDays("2026-12-07", i);
+    const s = e.planSession(state, day);
+    if (i % 7 === 0) longest.push(0);
+    if (!s.km || s.type === "race") continue;
+    const recent = Math.max(...state.runs.filter((r) => r.day >= e.addDays(day, -30)).map((r) => r.km));
+    assert.ok(s.km <= recent * 1.1 + 0.001, `${day} ${s.km} after ${recent}`);
+    longest[longest.length - 1] = Math.max(longest.at(-1), s.km);
+    state.runs.push(run(day, s.km, 360, { feel, plannedType: s.type }));
+  }
+  return longest;
+}
+
+test("marathon: the long run grows to 25 km or more, then three shorter weeks", () => {
+  const state = runner({ km: 10, perWeek: 4, weeks: 8, profile: { goal: "marathon", goalDate: e.addDays("2026-12-07", 22 * 7 - 1) } });
+  const longest = follow(state, 22);
+  assert.ok(Math.max(...longest) >= 25, longest.join(" "));
+  const [a, b, c, d] = longest.slice(-4);
+  assert.ok(a > b && b > c && c > d, longest.join(" "));
+});
+
+test("intervals last at least two minutes and twelve in total, also at 20 km a week", () => {
+  for (const km of [5, 8, 12]) {
+    const state = runner({ km, perWeek: 4, weeks: 6, profile: { goal: "10k", qualityDay: 3 } });
+    const s = ["2026-12-09", "2026-12-16"].map((d) => e.planSession(state, d, TODAY)).find((x) => x.title === "Intervallen");
+    const hard = s.segments.filter((x) => x.zone === 5).map((x) => x.min);
+    assert.ok(Math.min(...hard) >= 2 && hard.reduce((a, b) => a + b, 0) >= 12);
+    assert.match(s.blocks[1].hr, /^je kunt alleen losse woorden zeggen/);
+  }
+});
+
+test("little time on the hard day: short but still hard", () => {
+  const state = runner({ km: 10, perWeek: 4, profile: { qualityDay: 3 } });
+  state.checkins["2026-12-09"] = "time";
+  const s = e.planSession(state, "2026-12-09", TODAY);
+  assert.equal(s.type, "quality");
+  assert.ok(s.minutes[1] <= 30);
+});
+
+test("good runs give a little more, a heavy run nothing extra", () => {
+  const km = (feel) => {
+    const state = runner({ km: 5, perWeek: 3, weeks: 3, profile: { runDays: [5, 7] } });
+    state.runs.forEach((r) => { r.feel = 3; });
+    state.runs.slice(-3).forEach((r) => { r.feel = feel; });
+    if (feel === 2) state.runs.at(-2).feel = 3;
+    return e.planSession(state, TODAY);
+  };
+  assert.match(km(4).why, /iets meer/);
+  assert.match(km(2).why, /niets bij/);
+});
+
 test("a single GPS error does not set the paces", () => {
   const state = runner();
   const before = e.estimateFitness(state, TODAY).value;
