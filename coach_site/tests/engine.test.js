@@ -166,12 +166,13 @@ const DUTCH = `Activiteits-ID,Datum van activiteit,Naam activiteit,Activiteitsty
 1,"2 dec 2026, 11:26:06","Rondje, ""snel""",Hardloopsessie,"5,01",180,1500,5010.5,181,150
 2,"3 mrt 2026, 10:00:00",Baantjes,Zwemmen,"1,00",,1800,1000,,
 3,"1 dec 2026, 10:00:00",Rustig,Hardloopsessie,"7,00",170,2700,7000,170,
+4,"26 dec 2025, 10:00:00",Per ongeluk,Hardloopsessie,"0,00",,4,3,,
 `;
 
 test("Strava export: Dutch and English, only runs, metres", () => {
   const { runs, maxHr } = parseActivities(DUTCH);
-  assert.deepEqual(runs[0], { day: "2026-12-02", km: 5.01, time_s: 1500, hr: 150, source: "strava" });
-  assert.equal(runs.length, 2);
+  assert.deepEqual(runs.map((r) => r.day), ["2026-12-01", "2026-12-02"]); // oldest first, no accidental start
+  assert.deepEqual(runs[1], { day: "2026-12-02", km: 5.01, time_s: 1500, hr: 150, source: "strava" });
   assert.equal(maxHr, 170);
   assert.equal(parseDate("Dec 2, 2026, 11:26:06 AM"), "2026-12-02");
   assert.throws(() => parseActivities("a,b\n1,2\n"), /herken/);

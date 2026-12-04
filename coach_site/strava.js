@@ -66,11 +66,12 @@ export function parseActivities(text) {
     const day = parseDate(row[at.date] ?? "");
     const metres = number(row[at.distance]);
     const seconds = number(row[at.moving]);
-    if (!day || !metres || !seconds) continue;
+    if (!day || !(metres >= 100) || !(seconds >= 30)) continue; // also skips a watch started by accident
     const peak = number(row[at.maxHr]);
     if (peak && peak < 225) peaks.push(peak);
     runs.push({ day, km: Math.round(metres / 10) / 100, time_s: Math.round(seconds), hr: number(row[at.hr]), source: "strava" });
   }
+  runs.sort((a, b) => a.day.localeCompare(b.day)); // Strava does not guarantee an order
   peaks.sort((a, b) => b - a);
   // Second highest, because a wrist sensor sometimes records one false peak.
   return { runs, maxHr: peaks.length ? Math.round(peaks[Math.min(1, peaks.length - 1)]) : null };

@@ -697,3 +697,8 @@ remember decisions and preferences across sessions.
 - Lesson: Tim's own coach had no distance limit after 30+ days without running; fixed in `tools/running.py` with the same return rules.
 - Rules exist twice (Python for Tim, JavaScript for the site): change both together.
 - On an iPhone, data in a home screen app is separate from Safari, so the site asks people to add it to the home screen first.
+
+### 2026-12-04 — "Laatste loopjes" showed the oldest runs (found by Tim)
+- Situation: right after setup the coach site listed Tim's first runs ever; a 4-second accidental run was in there too.
+- Lesson: the Strava file is not sorted by date, and my own test had logged a run first, which hid it. Test every screen directly after setup as well.
+- Action: the import now sorts by date and skips accidental starts; runs from another year show the year.

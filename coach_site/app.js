@@ -16,6 +16,7 @@ const today = () => {
 };
 const longDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
 const shortDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
+const runDate = (iso) => shortDate(iso) + (iso.slice(0, 4) === today().slice(0, 4) ? "" : ` ${iso.slice(0, 4)}`);
 const decimal = (text) => {
   const value = Number(String(text).trim().replace(",", "."));
   return String(text).trim() && Number.isFinite(value) ? value : null;
@@ -385,7 +386,7 @@ function progressView() {
       <details><summary>Bekijk als tabel</summary><table><thead><tr><th>Week van</th><th>Km</th></tr></thead><tbody>
       ${weeks.map((w) => `<tr><td>${shortDate(w.monday)}</td><td>${formatKm(w.km)}</td></tr>`).join("")}</tbody></table></details></section>
     ${recent.length ? `<section class="stack"><h2>Laatste loopjes</h2><div class="scroll"><table><thead><tr><th>Dag</th><th>Km</th><th>Tijd</th><th>Hartslag</th><th>Gevoel</th></tr></thead><tbody>
-      ${recent.map((r) => `<tr><td>${shortDate(r.day)}</td><td>${formatKm(r.km)}</td><td>${formatTime(r.time_s)}</td><td>${r.hr ? Math.round(r.hr) : ""}</td><td>${r.source === "estimate" ? "geschat" : feel[r.feel ?? 0]}</td></tr>`).join("")}
+      ${recent.map((r) => `<tr><td>${runDate(r.day)}</td><td>${formatKm(r.km)}</td><td>${formatTime(r.time_s)}</td><td>${r.hr ? Math.round(r.hr) : ""}</td><td>${r.source === "estimate" ? "geschat" : feel[r.feel ?? 0]}</td></tr>`).join("")}
       </tbody></table></div></section>` : ""}
   </div>`;
 }
