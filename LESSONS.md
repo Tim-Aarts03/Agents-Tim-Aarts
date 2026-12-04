@@ -344,6 +344,7 @@ remember decisions and preferences across sessions.
 - Mac sleep is now the biggest distortion: 30 of 168 hours recorded, 122 missed; ticks happened later than the signal, so buys were dearer and sells cheaper (pattern P2: 1 helped, 2 hurt). Sell signals of 3-12 were also missed, so both coins are still open.
 - `report` week market (-0.91%) only spans recorded ticks; `review` uses full exchange prices (BTC -6.52%, ETH -6.04%). Always name which one is used.
 - All numbers checked against `report`, `review` and `backtest`: no mismatches this week.
+- Open (approved by Tim, continue 2026-12-04): run the market watch in the cloud via a scheduled GitHub Actions workflow, so it ticks hourly while the Mac sleeps. Supersedes the "Mac-uptime" tool idea. To do first: check repo visibility (Tim does not know if it is private), test whether a GitHub runner can reach Binance (US IPs may be blocked; try data-api.binance.vision, which `http_get` must then allow), decide how state/prices get into git. Keep launchd running until the cloud run is proven. Bash was denied mid-task on 2026-12-03, so nothing was built.
 
 ### 2026-11-24 — LinkedIn leads feed the Friday run
 - Tim pasted 9 LinkedIn vacancies (lnkd.in links) to include on Friday.
@@ -650,3 +651,11 @@ remember decisions and preferences across sessions.
 - Situation: Tim approved building the running coach and chose to keep Garmin's default HR zones.
 - Lesson: on a first trial run (Friday easy session) the HR cap made the VDOT easy pace unrealistic; Tim runs much slower at zone-2 HR. Easy sessions now show "op hartslag, niet sneller dan …" instead of a fixed pace. Keep health numbers out of LESSONS (classifier blocked an earlier entry).
 - Action: `running-session-planner` agent, `tools/running.py` (VDOT paces, Garmin-rounded zones, 30-day spike limit, weekly km, easy-week check, plan/actual log) + 14 tests, scheduled task `running-session-morning` (Sun/Mon/Wed/Fri 07:00, Auto mode).
+
+### 2026-12-04 — Friday run (automated)
+- **Vacancies:** 9 candidates (5 opened), 5 ranked, 4 of them verified; top score 60 (traineeship Red een Kind, deadline 10 Dec, requires a Christian faith background: Tim must say whether that fits). LinkedIn leads: none open. ~49 web calls (limit ~45).
+- **Events:** 8 candidates, 5 ranked, all in Amsterdam, no sport-sector event; top score 55 (Doughnut Economics workshop, 17 Dec, but freelancers are waitlisted). No event yet in December. Jong VSG (8 Jan, rated 4) still `proposed`.
+- Improvement proposals (not implemented, need Tim's OK):
+  1. Job sources: add `https://goededoelennederland.nl/vacatures` (supplied 3 of the top 5) and replace the Zaanstad, Noord-Holland and Upfront landing pages with their direct list pages.
+  2. Job scoring: unverified vacancies lose no points for unknown requirements (Tilburg tied for second on its title alone); give them a small penalty.
+  3. Event scoring: add a field for whether Tim can actually get in, so a waitlisted event does not rank first.
