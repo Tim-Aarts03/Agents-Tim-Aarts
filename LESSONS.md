@@ -747,3 +747,4 @@ remember decisions and preferences across sessions.
 ### 2026-12-04 — Seven exercises in an hour is not realistic
 - Tim tested as a new user: 7 exercises in 60 minutes cannot be done. The time estimate counted 1 minute per exercise for walking, setting up and warm-up sets; now 3. An hour holds about 5 exercises (6 for runners with 2 sets).
 - He gave his own session as an example only, not as a rule: supersets stay limited to short sessions until he decides.
+- At most one exercise per 10 minutes (own estimate). A commit went out with a failing test because the commands were chained with `;`: commit only with `&&` after pytest.

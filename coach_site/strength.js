@@ -197,6 +197,8 @@ export function planLift(state, date, today = date) {
   const soreMuscles = Object.keys(state.sore).flatMap((id) => exercise(id).main);
   const available = checkin === "time" ? Math.min(30, strength.minutes) : strength.minutes;
   const paired = available <= (strength.goal === "strength" ? 30 : 45);
+  // Light sessions with short rests would otherwise fill up with more exercises than anyone gets through.
+  const most = Math.max(4, Math.round(available / 10));
   let used = 5; // warm-up
   const items = [];
 
@@ -210,7 +212,7 @@ export function planLift(state, date, today = date) {
     ?? DEFAULTS[pattern].map(exercise).find(allowed);
 
   function add(x) {
-    if (!x) return;
+    if (!x || items.length >= most) return;
     const s = scheme(strength.goal, x, novice);
     const light = tired || (day.lightLegs && isLeg(x));
     const item = { id: x.id, name: x.name, ...s, ...nextTarget(state, x, s, date) };
