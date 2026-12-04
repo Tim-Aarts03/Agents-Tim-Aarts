@@ -1,7 +1,7 @@
 // Anonymous visit counter (GoatCounter). Sends only which screen was opened and, once, the site
 // the visitor came from. Off until a site code is set in config.json.
 
-const SCREENS = ["welkom", "start", "vandaag", "voortgang", "instellingen"];
+const SCREENS = ["welkom", "start", "krachtstart", "vandaag", "voortgang", "instellingen"];
 
 export function visitUrl(host, screen, referrer = "") {
   if (!host || !SCREENS.includes(screen)) return null;

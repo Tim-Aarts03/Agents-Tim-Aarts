@@ -1,4 +1,4 @@
-"""Build the running coach website (static files) and its downloadable Claude package.
+"""Build the coach website (running and strength) (static files) and its downloadable Claude package.
 
 Source: `coach_site/`. Result: `output/coach-site/`, ready to preview or host.
 Nothing personal is included: visitors' data only exists in their own browser.
@@ -18,7 +18,7 @@ SOURCE = Path("coach_site")
 OUTPUT = Path("output/coach-site")
 SITE_FILES = [
     "index.html", "style.css", "app.js", "engine.js", "strava.js", "state.js",
-    "counter.js", "sw.js", "icon.svg", "manifest.webmanifest",
+    "strength.js", "strength-view.js", "ui.js", "counter.js", "sw.js", "icon.svg", "manifest.webmanifest",
 ]
 SKILL = "hardloopcoach"  # must equal the skill name in SKILL.md, or Claude rejects the upload
 SKILL_FILES = {
@@ -27,6 +27,7 @@ SKILL_FILES = {
     "scripts/coach.mjs": "package/coach.mjs",
     "scripts/engine.js": "engine.js",
     "scripts/state.js": "state.js",
+    "scripts/strength.js": "strength.js",
     "scripts/strava.js": "strava.js",
     "scripts/package.json": "package.json",
 }
@@ -69,9 +70,9 @@ def add_counter(html: str, code: str) -> str:
     changes = {
         "img-src 'self' data:": f"img-src 'self' data: {host}/count",
         "</head>": f'  <meta name="counter" content="{host}">\n</head>',
-        "Je loopgegevens blijven op dit apparaat.</p>": "Je loopgegevens blijven op dit apparaat.</p>\n"
+        "Je gegevens blijven op dit apparaat.</p>": "Je gegevens blijven op dit apparaat.</p>\n"
         "    <p>We tellen bezoeken met GoatCounter, zonder cookies. "
-        "We zien welke schermen worden geopend, niet wie je bent of wat je loopt.</p>",
+        "We zien welke schermen worden geopend, niet wie je bent of wat je traint.</p>",
     }
     for old, new in changes.items():
         if html.count(old) != 1:

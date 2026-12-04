@@ -710,4 +710,9 @@ remember decisions and preferences across sessions.
 ### 2026-12-04 — Strength coach: interview, research and save point
 - Save point requested by Tim: git tag `loopcoach-v1` = running coach only. If he dislikes the strength part, restore `coach_site/`, `tools/coach_site_build.py` and `tests/test_coach_site.py` from that tag and continue with running only.
 - Interview: everything must be research-based (he trusts studies over his own routine). Goals: strength, muscle growth, supporting cardio, staying fit. Start: current schedule with weights, sessions per week, time per session. After a session: only the weights actually used. First testers train in a regular gym.
-- Evidence base: `knowledge/strength_principles.md`. Nothing built yet; plan waits for Tim's approval.
+- Evidence base: `knowledge/strength_principles.md`. Approved and built, see below.
+
+### 2026-12-04 — Strength coach built
+- Tim's rule for logging: as easy as possible. Everything is filled in beforehand; one tap on "Alles gedaan" saves it, and only differences are changed. Apply this to every form we make.
+- Lesson: simulating half a year showed impossible progress (shoulder press 16 → 44 kg), too few sets in short weeks, and people who never got a normal leg session because of their running days. All three are now fixed and tested.
+- "Beweegcoach" is a working title, because "Loopcoach" no longer covers both; Tim has not chosen a name yet.

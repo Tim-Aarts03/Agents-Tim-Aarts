@@ -32,6 +32,7 @@ and the Pelland preprints refused automated reading: check their numbers before 
 - Add 2–10% when someone does 1–2 repetitions more than the target. [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/)
 - Adding repetitions or adding weight both work over 8 weeks. [Plotkin 2022](https://peerj.com/articles/14142)
 - **Rule:** first more repetitions within the range; all sets at the top → smallest weight step up. Below the range twice in a row → about 10% lighter (own choice).
+- **Pace:** at most one step per exercise per week, sooner when someone did more than asked or calls the weights too light (own choice; otherwise a simulated half year gave impossible progress).
 
 ## 6. Building the week and the session
 - Full body or split: same result at equal sets (strong). [Ramos-Campo 2024](https://pubmed.ncbi.nlm.nih.gov/38595233/)

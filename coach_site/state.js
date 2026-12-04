@@ -1,18 +1,49 @@
-// The runner's data: kept in this browser only, and checked when a backup is loaded.
+// The visitor's data: kept in this browser only, and checked when a backup is loaded.
 
 import { addDays, emptyState } from "./engine.js";
+import { exercise, GOALS } from "./strength.js";
 
 const KEY = "loopcoach";
+const DRAFT = "loopcoach-draft";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const isDay = (v) => typeof v === "string" && DAY.test(v) && !Number.isNaN(Date.parse(v));
 const num = (v, min, max) => (typeof v === "number" && v >= min && v <= max ? v : null);
 const days = (list) => (Array.isArray(list) ? [...new Set(list.filter((d) => Number.isInteger(d) && d >= 1 && d <= 7))] : []);
 
+const whole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+const known = (id) => typeof id === "string" && Boolean(exercise(id));
+
+function cleanStrength(s) {
+  if (!s || !days(s.days).length || !isDay(s.startedOn)) return null;
+  return {
+    startedOn: s.startedOn,
+    goal: Object.hasOwn(GOALS, s.goal) ? s.goal : "fit",
+    days: days(s.days),
+    minutes: [30, 45, 60, 75, 90].includes(s.minutes) ? s.minutes : 60,
+    exercises: (Array.isArray(s.exercises) ? s.exercises : [])
+      .filter((e) => known(e?.id) && whole(e.reps, 1, 50))
+      .map((e) => ({ id: e.id, weight: num(e.weight, 0, 500), reps: e.reps })),
+  };
+}
+
+function cleanLift(lift) {
+  if (!isDay(lift?.day) || !["full", "upper", "lower"].includes(lift.type) || !Array.isArray(lift.items)) return null;
+  const items = lift.items
+    .filter((i) => known(i?.id) && whole(i.sets, 1, 10) && [i.reps, i.target, i.lo, i.hi].every((v) => whole(v, 1, 50)))
+    .map((i) => {
+      const item = { id: i.id, sets: i.sets, weight: num(i.weight, 0, 500), reps: i.reps, target: i.target, lo: i.lo, hi: i.hi };
+      if (i.light === true) item.light = true;
+      if (i.back === true) item.back = true;
+      return item;
+    });
+  return items.length ? { day: lift.day, type: lift.type, items, ...(lift.easy === true && { easy: true }) } : null;
+}
+
 /** Copies only known fields with valid values, so a broken or tampered backup cannot do harm. */
 export function cleanState(data) {
   const p = data?.profile;
-  if (!p || !Array.isArray(data.runs) || !days(p.runDays).length || !isDay(data.startedOn)) {
-    throw new Error("Dit is geen back-up van de loopcoach.");
+  if (!p || !Array.isArray(data.runs) || !isDay(data.startedOn) || !(days(p.runDays).length || cleanStrength(data.strength))) {
+    throw new Error("Dit is geen back-up van de beweegcoach.");
   }
   const state = emptyState(data.startedOn);
   const race = p.race && num(p.race.km, 1, 100) && num(p.race.time_s, 120, 86400) && isDay(p.race.day)
@@ -43,6 +74,10 @@ export function cleanState(data) {
     if (isDay(day) && ["heavy", "time", "pain", "sick"].includes(value)) state.checkins[day] = value;
   }
   state.painClearedOn = isDay(data.painClearedOn) ? data.painClearedOn : null;
+  state.strength = cleanStrength(data.strength);
+  state.lifts = (Array.isArray(data.lifts) ? data.lifts : []).map(cleanLift).filter(Boolean).sort((a, b) => a.day.localeCompare(b.day));
+  for (const [id, day] of Object.entries(data.sore ?? {})) if (known(id) && isDay(day)) state.sore[id] = day;
+  state.liftAnswered = isDay(data.liftAnswered) ? data.liftAnswered : null;
   return state;
 }
 
@@ -61,6 +96,32 @@ export function save(state) {
 
 export function clear() {
   localStorage.removeItem(KEY);
+  clearDraft();
+}
+
+/** What someone ticked or changed during a workout that is not saved yet. */
+export function loadDraft(day) {
+  const draft = { done: [], edits: {} };
+  try {
+    const data = JSON.parse(localStorage.getItem(DRAFT));
+    if (data.day !== day) return draft;
+    draft.done = data.done.filter(known);
+    for (const [id, e] of Object.entries(data.edits)) {
+      if (!known(id)) continue;
+      draft.edits[id] = { skip: e.skip === true, sore: e.sore === true };
+      if (num(e.weight, 0, 500) !== null) draft.edits[id].weight = e.weight;
+      if (whole(e.reps, 1, 50)) draft.edits[id].reps = e.reps;
+    }
+  } catch { /* nothing saved yet */ }
+  return draft;
+}
+export function saveDraft(day, draft) {
+  try {
+    localStorage.setItem(DRAFT, JSON.stringify({ day, ...draft }));
+  } catch { /* private mode: the ticks only last as long as the page */ }
+}
+export function clearDraft() {
+  localStorage.removeItem(DRAFT);
 }
 
 /** Four typical weeks for someone who enters averages instead of a Strava export. */

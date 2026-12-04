@@ -114,6 +114,11 @@ export function emptyState(today) {
     runs: [],
     checkins: {},
     painClearedOn: null,
+    // Strength coach: null until someone sets it up.
+    strength: null,
+    lifts: [],
+    sore: {},
+    liftAnswered: null,
   };
 }
 

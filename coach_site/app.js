@@ -1,27 +1,23 @@
 import * as coach from "./engine.js";
+import * as lift from "./strength-view.js";
 import { countVisit } from "./counter.js";
 import { mergeRuns, readExport } from "./strava.js";
 import { cleanState, clear, estimateRuns, load, save } from "./state.js";
+import { chips, dayChips, decimal, longDate, runDate, shortDate, today } from "./ui.js";
 
 const main = document.querySelector("#main");
 const nav = document.querySelector("#nav");
 const statusBar = document.querySelector("#status");
-const { addDays, DAY_NAMES, formatKm, formatTime, weekday } = coach;
+const { addDays, DAY_NAMES, formatKm, formatTime } = coach;
 
 let state = load();
 let imported = null; // Strava result waiting in the setup form
+let choice = "running"; // welcome screen: running, strength or both
+let sport = null; // tab on screen for someone who does both
 
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-const longDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
-const shortDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
-const runDate = (iso) => shortDate(iso) + (iso.slice(0, 4) === today().slice(0, 4) ? "" : ` ${iso.slice(0, 4)}`);
-const decimal = (text) => {
-  const value = Number(String(text).trim().replace(",", "."));
-  return String(text).trim() && Number.isFinite(value) ? value : null;
-};
+const runs = () => Boolean(state?.profile.runDays.length);
+const lifts = () => Boolean(state?.strength);
+
 const isIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const onHomeScreen = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 
@@ -72,12 +68,6 @@ function profileFigure(session) {
 const blocksList = (session) => `<dl class="blocks">${session.blocks.map((b) => `
   <div><dt>${b.name}</dt><dd>${b.what}</dd><dd class="how">Tempo: ${b.pace}. Hartslag: ${b.hr}.</dd></div>`).join("")}</dl>`;
 
-const chips = (name, options, selected, type = "radio") => `<div class="chips">${options.map(([value, label]) => `
-  <label class="chip"><input type="${type}" name="${name}" value="${value}" ${[].concat(selected).includes(value) ? "checked" : ""}><span>${label}</span></label>`).join("")}</div>`;
-
-const dayChips = (name, selected) => `<div class="days">${DAY_NAMES.slice(1).map((day, i) => `
-  <label class="chip"><input type="checkbox" name="${name}" value="${i + 1}" aria-label="${day}" ${selected.includes(i + 1) ? "checked" : ""}><span>${day.slice(0, 2)}</span></label>`).join("")}</div>`;
-
 const stravaHelp = `<details>
   <summary>Hoe kom ik aan mijn Strava-bestand?</summary>
   <ol>
@@ -115,36 +105,39 @@ function demoSession(kind) {
   return coach.planSession(demo, DEMO_DAY);
 }
 function demoHtml(kind) {
+  if (choice === "strength") return lift.demoLift(kind);
   const s = demoSession(kind);
-  return `${profileFigure(s)}<div class="demo-text"><h2>${s.title}</h2><p>${s.why}</p></div>`;
+  return `${profileFigure(s)}<div class="demo-text"><h2>${s.title}</h2><p>${s.why}</p></div>${choice === "both" ? lift.demoLift(kind) : ""}`;
 }
 
 function welcomeView() {
   return `
   <section class="hero">
     <div class="copy">
-      <h1>Elke loopdag staat je training klaar</h1>
-      <p>Je loopt, vult in hoe het ging, en de volgende training past zich aan. Gratis en zonder account.</p>
-      <a class="button primary" href="#start">Maak mijn schema</a>
+      <h1>Je training staat elke keer klaar</h1>
+      <p>Je traint, vult in hoe het ging, en de volgende training past zich aan. Gratis en zonder account.</p>
+      <fieldset><legend>Wat wil je doen?</legend>
+        ${chips("choice", [["running", "Hardlopen"], ["strength", "Krachttraining"], ["both", "Allebei"]], choice)}</fieldset>
+      <a class="button primary" href="#${choice === "strength" ? "krachtstart" : "start"}">Maak mijn schema</a>
     </div>
     <div class="demo">
       <div id="demo" aria-live="polite">${demoHtml("normal")}</div>
       <fieldset><legend>Hoe is het vandaag?</legend>
-        ${chips("demo", [["normal", "Goed"], ["heavy", "Zware benen"], ["away", "3 weken niet gelopen"]], "normal")}
+        ${chips("demo", [["normal", "Goed"], ["heavy", choice === "running" ? "Zware benen" : "Moe"], ["away", `3 weken niet ${choice === "running" ? "gelopen" : "getraind"}`]], "normal")}
       </fieldset>
     </div>
   </section>
   <section class="split"><h2>Zo werkt het</h2>
     <ol>
-      <li>Geef je hardloopgeschiedenis van Strava, of vul in hoe vaak en hoe ver je loopt.</li>
-      <li>Kies je loopdagen en je doel: fit blijven, een snellere 10 km of een marathon.</li>
-      <li>Kijk op je loopdag wat er klaarstaat en vul na afloop in hoe het ging.</li>
+      <li>Vertel wat je nu doet: je loopjes van Strava, of je oefeningen met gewichten.</li>
+      <li>Kies je dagen en je doel.</li>
+      <li>Kijk op je trainingsdag wat er klaarstaat en vul na afloop in hoe het ging.</li>
     </ol>
   </section>
   <section class="split"><h2>Je gegevens blijven van jou</h2>
-    <p>Alles staat op je eigen telefoon of computer. Wij kunnen je loopjes, hartslag en pijntjes niet zien.</p>
+    <p>Alles staat op je eigen telefoon of computer. Wij kunnen je trainingen, hartslag en pijntjes niet zien.</p>
   </section>
-  <section class="split"><h2>Heb je Claude?</h2><div>${claudePackage}</div></section>
+  <section class="split"><h2>Loop je hard en heb je Claude?</h2><div>${claudePackage}</div></section>
   <section class="split"><h2>Was je hier al?</h2><div>
     <p>Zet je schema terug met het back-upbestand dat je eerder hebt bewaard.</p>
     ${restoreField()}</div>
@@ -172,7 +165,7 @@ function profileFields(p) {
         <div class="field"><label for="qualityDay">Zware training op</label><select id="qualityDay" name="qualityDay">${dayOptions(p.qualityDay)}</select></div>
         <div class="field"><label for="maxHr">Hoogste hartslag</label><input id="maxHr" name="maxHr" inputmode="numeric" value="${p.maxHr ?? ""}"></div>
       </div>
-      <fieldset><legend>Wanneer doe je krachttraining?</legend>${dayChips("gymDays", p.gymDays)}</fieldset>
+      ${lifts() ? "" : `<fieldset><legend>Wanneer doe je krachttraining?</legend>${dayChips("gymDays", p.gymDays)}</fieldset>`}
       <fieldset><legend>Recente wedstrijd of test</legend>
         <div class="fields">
           <div class="field"><label for="raceKm">Afstand in km</label><input id="raceKm" name="raceKm" inputmode="decimal" value="${p.race ? formatKm(p.race.km) : ""}"></div>
@@ -207,16 +200,18 @@ function readProfile(form) {
     goalDate: goal === "fit" ? null : data.get("goalDate") || null,
     longDay: Number(data.get("longDay")) || null,
     qualityDay: Number(data.get("qualityDay")) || null,
-    gymDays: data.getAll("gymDays").map(Number),
+    gymDays: lifts() ? state.strength.days : data.getAll("gymDays").map(Number),
   };
 }
+
+const homeScreenNotice = () => (isIphone && !onHomeScreen ? `<div class="notice"><h3>Zet de beweegcoach eerst op je beginscherm</h3>
+      <p>Tik op de deelknop en kies 'Zet op beginscherm'. Open de beweegcoach daarna vanaf je beginscherm en maak dáár je schema. Anders kan je iPhone je gegevens na een week wissen.</p></div>` : "");
 
 function startView() {
   const empty = coach.emptyState(today());
   return `<div class="page">
-    <h1>Maak je schema</h1>
-    ${isIphone && !onHomeScreen ? `<div class="notice"><h3>Zet de loopcoach eerst op je beginscherm</h3>
-      <p>Tik op de deelknop en kies 'Zet op beginscherm'. Open de loopcoach daarna vanaf je beginscherm en maak dáár je schema. Anders kan je iPhone je gegevens na een week wissen.</p></div>` : ""}
+    <h1>Je hardloopschema</h1>
+    ${homeScreenNotice()}
     <form id="setup" novalidate>
       <fieldset><legend>Hoe leer ik je kennen?</legend>
         ${chips("source", [["strava", "Strava-bestand"], ["manual", "Zelf invullen"], ["new", "Ik begin net"]], "strava")}
@@ -263,22 +258,25 @@ function setupRuns(form) {
 function settingsView() {
   return `<div class="page">
     <h1>Instellingen</h1>
-    <form id="settings" novalidate>${profileFields(state.profile)}
+    ${strengthShown() ? lift.settingsForm(state) : `<form id="settings" novalidate>${profileFields(state.profile)}
       <p class="error" id="form-error" role="alert"></p>
       <div class="row"><button class="primary">Bewaar wijzigingen</button></div>
-    </form>
+    </form>`}
+    ${lifts() && runs() ? "" : `<section class="card"><h2>${lifts() ? "Ook hardlopen?" : "Ook krachttraining?"}</h2>
+      <p>Je twee schema's houden dan rekening met elkaar.</p>
+      <div class="row"><a class="button" href="#${lifts() ? "start" : "krachtstart"}">${lifts() ? "Maak een hardloopschema" : "Maak een krachtschema"}</a></div></section>`}
     <section class="card"><h2>Back-up</h2>
       <p>Je schema staat alleen op dit apparaat. Bewaar af en toe een back-up, zeker voordat je van telefoon wisselt.</p>
       <div class="row"><button data-action="backup">Bewaar een back-up</button></div>
       <details><summary>Back-up terugzetten</summary>${restoreField()}</details>
     </section>
-    <section class="card"><h2>Strava bijwerken</h2>
+    ${strengthShown() ? "" : `<section class="card"><h2>Strava bijwerken</h2>
       <p>Kies een nieuwe export om loopjes toe te voegen die je hier niet hebt ingevuld.</p>
       <div class="field"><label for="strava">Je Strava-export</label><input type="file" id="strava" accept=".zip,.csv"><p class="hint" id="strava-result" role="status"></p></div>
       ${stravaHelp}
     </section>
     <section class="card"><h2>Gebruik je coach in Claude</h2>${claudePackage}
-      <p class="hint">Geef Claude je back-up, dan gaat hij verder waar je hier was.</p></section>
+      <p class="hint">Geef Claude je back-up, dan gaat hij verder waar je hier was.</p></section>`}
     <section><button class="link" data-action="delete">Wis al mijn gegevens van dit apparaat</button></section>
   </div>`;
 }
@@ -394,13 +392,27 @@ function progressView() {
 
 // ---------- routing ----------
 
-const views = { vandaag: todayView, voortgang: progressView, instellingen: settingsView, start: startView };
+function strengthShown() {
+  if (!lifts() || !runs()) return lifts();
+  // Open on the sport that is planned today; running goes first when both are.
+  sport ??= lift.isGymDay(state, today()) && !state.profile.runDays.includes(coach.weekday(today())) ? "strength" : "running";
+  return sport === "strength";
+}
+
+const views = {
+  vandaag: () => (strengthShown() ? lift.todayView(state, today()) : todayView()),
+  voortgang: () => (strengthShown() ? lift.progressView(state, today()) : progressView()),
+  instellingen: settingsView,
+  start: startView,
+  krachtstart: () => lift.setupView(state).replace("<form", `${homeScreenNotice()}<form`),
+};
 
 function render(focus = false) {
   let name = location.hash.slice(1);
-  if (!state && name !== "start") name = "";
-  if (state && (name === "start" || !views[name])) name = "vandaag";
-  main.innerHTML = (views[name] ?? welcomeView)();
+  if (!state && !["start", "krachtstart"].includes(name)) name = "";
+  if (state && (!views[name] || (name === "start" && runs()) || (name === "krachtstart" && lifts()))) name = "vandaag";
+  const tabs = runs() && lifts() ? `<div class="tabs" role="group" aria-label="Kies je sport">${chips("sport", [["running", "Hardlopen"], ["strength", "Kracht"]], strengthShown() ? "strength" : "running")}</div>` : "";
+  main.innerHTML = tabs + (views[name] ?? welcomeView)();
   countVisit(name || "welkom");
   nav.hidden = !state;
   document.body.classList.toggle("in-app", Boolean(state));
@@ -425,6 +437,8 @@ let shownDay = today();
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && shownDay !== today()) {
     shownDay = today();
+    sport = null;
+    lift.closeSession();
     render();
   }
 });
@@ -439,15 +453,34 @@ function fail(form, error) {
 
 const submit = {
   setup(form) {
-    const fresh = coach.emptyState(today());
-    fresh.profile = readProfile(form);
-    fresh.runs = setupRuns(form);
-    state = fresh;
+    const profile = readProfile(form);
+    const history = setupRuns(form);
+    state = { ...(state ?? coach.emptyState(today())), startedOn: today(), profile, runs: history };
     if (!store()) return;
     navigator.storage?.persist?.();
     imported = null;
+    go(choice === "both" ? "krachtstart" : "vandaag");
+    say(choice === "both" ? "Je hardloopschema staat klaar. Nu je krachtschema" : "Je schema staat klaar");
+  },
+  "lift-setup"(form) {
+    const strength = lift.readSetup(form, state);
+    if (!state) {
+      state = coach.emptyState(today());
+      state.profile.runDays = [];
+    }
+    state.strength = strength;
+    state.profile.gymDays = strength.days;
+    if (!store()) return;
+    navigator.storage?.persist?.();
+    choice = "strength";
+    sport = null;
     go("vandaag");
     say("Je schema staat klaar");
+  },
+  "lift-settings"(form) {
+    state.strength = lift.readSetup(form, state);
+    state.profile.gymDays = state.strength.days;
+    if (store()) say("Wijzigingen bewaard");
   },
   settings(form) {
     state.profile = readProfile(form);
@@ -499,7 +532,7 @@ async function loadStrava(input) {
   try {
     const found = await readExport(file);
     if (!found.runs.length) throw new Error("Er staan geen hardloopsessies in dit bestand.");
-    if (state) {
+    if (runs()) {
       state.runs = mergeRuns(state.runs, found.runs);
       if (!store()) return;
       result.textContent = `${found.runs.length} loopjes gelezen. Je schema is bijgewerkt.`;
@@ -510,7 +543,7 @@ async function loadStrava(input) {
     if (found.maxHr && !field.value) field.value = found.maxHr;
     result.textContent = `${found.runs.length} loopjes gevonden${found.maxHr ? `, hoogste hartslag ${found.maxHr}. Klopt dat niet? Pas het aan onder 'Nog persoonlijker maken'` : ""}.`;
   } catch (error) {
-    imported = state ? imported : null;
+    imported = runs() ? imported : null;
     result.textContent = error.message;
   }
 }
@@ -525,13 +558,20 @@ async function restore(input) {
     go("vandaag");
     say("Je schema is terug");
   } catch (error) {
-    line.textContent = error instanceof SyntaxError ? "Dit is geen back-up van de loopcoach." : error.message;
+    line.textContent = error instanceof SyntaxError ? "Dit is geen back-up van de beweegcoach." : error.message;
   }
 }
 
 document.addEventListener("change", (event) => {
   const { name, value, id } = event.target;
-  if (id === "strava") loadStrava(event.target);
+  if (lift.change(event.target)) return;
+  if (name === "choice" || name === "sport") {
+    if (name === "choice") choice = value;
+    else sport = value;
+    lift.closeSession();
+    render();
+    document.querySelector(`[name="${name}"][value="${value}"]`).focus();
+  } else if (id === "strava") loadStrava(event.target);
   else if (id === "restore" && event.target.files[0]) restore(event.target);
   else if (name === "demo") document.querySelector("#demo").innerHTML = demoHtml(value);
   else if (name === "source") document.querySelectorAll("[data-source]").forEach((el) => { el.hidden = el.dataset.source !== value; });
@@ -548,7 +588,7 @@ document.addEventListener("change", (event) => {
 });
 
 async function backup() {
-  const file = new File([JSON.stringify(state)], `loopcoach-${today()}.json`, { type: "application/json" });
+  const file = new File([JSON.stringify(state)], `beweegcoach-${today()}.json`, { type: "application/json" });
   if (isIphone && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
@@ -567,6 +607,7 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
   const { action, day } = button.dataset;
+  lift.clicks[action]?.(button.dataset);
   if (action === "backup") backup();
   if (action === "pain-gone") {
     state.painClearedOn = today();
@@ -577,7 +618,7 @@ document.addEventListener("click", (event) => {
     state.runs = state.runs.filter((r) => r.day !== day);
     if (store()) render(true);
   }
-  if (action === "delete" && confirm("Al je loopjes en je schema worden gewist. Dit kun je niet terugdraaien. Doorgaan?")) {
+  if (action === "delete" && confirm("Al je trainingen en je schema worden gewist. Dit kun je niet terugdraaien. Doorgaan?")) {
     clear();
     state = null;
     go("");
@@ -592,5 +633,6 @@ for (const type of ["pointerover", "focusin"]) {
   });
 }
 
+lift.connect({ get state() { return state; }, store, render, say });
 render();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
