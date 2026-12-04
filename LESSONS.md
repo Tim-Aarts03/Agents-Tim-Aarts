@@ -731,3 +731,7 @@ remember decisions and preferences across sessions.
 - Tim saw a 9.5 km "longest run of the week" on Sunday after running 12 km on Monday. The site always chose Sunday and an even share of the week. It now learns the long and hard day from someone's runs and builds on their own long run.
 - The browser kept showing old files after updates. Local preview now runs through `tools/coach_site_serve.py` (no caching). Lesson: test a change with Tim's real data before saying it is done, not only with made-up runners.
 - A link Tim clicks opens his own browser, which has no data: he then sees the welcome page instead of his plan. After a data change in the app's browser, save it with a POST to `/overzetten` and give him `http://localhost:8765/overzetten` (once per browser, local only).
+
+### 2026-12-04 — Claude Pro: VAT differs per invoice
+- The November invoice had reverse-charged VAT; the December invoice (3 Dec) charges 21% VAT directly (€ 21,78 total). Booked as one expense, no separate VAT line.
+- Lesson: read the VAT line of every invoice instead of copying last month; otherwise VAT is booked twice.

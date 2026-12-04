@@ -27,7 +27,7 @@ Categories: `UIT-01 Inkoopgoederen` (snacks, ingredients, sports materials), `UI
 
 Rules:
 - Expense without receipt or bank proof (e.g. cash on Marktplaats): book it only if Tim says so, and add a `note` that the tax office may reject costs without proof.
-- Reverse-charge VAT on foreign services (e.g. Claude Pro from Anthropic Ireland): book the 21% as a separate `expense` with status `Te betalen`. Under the KOR it cannot be offset, so Tim pays it himself as a cost.
+- Foreign services (e.g. Claude Pro from Anthropic Ireland): read the invoice first. VAT charged on the invoice → one `expense` for the total, VAT in `vat_on_receipt`. Only if the invoice shows 0% / reverse charge: book the 21% as a separate `expense` with status `Te betalen`. Under the KOR it cannot be offset, so Tim pays it himself as a cost.
 - Never ask Tim about invoices (001, 002 or later: dates, payment, reminders) or the Sint Jacob contract: he handles them himself. Open invoices may still appear as plain status lines in the report.
 - Paid privately (e.g. Revolut) for a business cost: book normally, mention "privébetaling van een zakelijke kost" in a note.
 - Dates: Tim says "dinsdag" → resolve with `date` / Python, never by guessing. Bootcamp sessions are on Tuesdays.
