@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as e from "../engine.js";
+import { visitUrl } from "../counter.js";
 import { cleanState, estimateRuns } from "../state.js";
 import { mergeRuns, parseActivities, parseDate, readExport } from "../strava.js";
 
@@ -212,4 +213,12 @@ test("averages become four typical weeks", () => {
   assert.equal(runs.length, 8);
   assert.equal(runs.at(-1).day, TODAY);
   assert.equal(mergeRuns(runs, [run("2026-11-01", 4)]).length, 1);
+});
+
+test("the visit counter sends only a fixed screen name", () => {
+  const url = new URL(visitUrl("https://x.goatcounter.com", "vandaag", "https://example.com/"));
+  assert.deepEqual([...url.searchParams.keys()].sort(), ["p", "r", "rnd"]);
+  assert.equal(url.searchParams.get("p"), "/vandaag");
+  assert.equal(visitUrl("", "vandaag"), null);
+  assert.equal(visitUrl("https://x.goatcounter.com", "iets anders"), null);
 });

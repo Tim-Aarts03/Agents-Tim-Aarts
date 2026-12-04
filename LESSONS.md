@@ -702,3 +702,7 @@ remember decisions and preferences across sessions.
 - Situation: right after setup the coach site listed Tim's first runs ever; a 4-second accidental run was in there too.
 - Lesson: the Strava file is not sorted by date, and my own test had logged a run first, which hid it. Test every screen directly after setup as well.
 - Action: the import now sorts by date and skips accidental starts; runs from another year show the year.
+
+### 2026-12-04 — Visit counter for the coach site (GoatCounter)
+- Tim wants to see whether people use the site. Built in `coach_site/counter.js`, off until `goatcounter_code` is set in `coach_site/config.json`; Tim creates the account himself.
+- It sends only the opened screen and the referring site, only over https (so local previews never count). The privacy line on the site appears together with the counter.

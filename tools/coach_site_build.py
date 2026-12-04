@@ -6,6 +6,8 @@ Nothing personal is included: visitors' data only exists in their own browser.
 
 from __future__ import annotations
 
+import json
+import re
 import shutil
 import zipfile
 from pathlib import Path
@@ -16,7 +18,7 @@ SOURCE = Path("coach_site")
 OUTPUT = Path("output/coach-site")
 SITE_FILES = [
     "index.html", "style.css", "app.js", "engine.js", "strava.js", "state.js",
-    "sw.js", "icon.svg", "manifest.webmanifest",
+    "counter.js", "sw.js", "icon.svg", "manifest.webmanifest",
 ]
 SKILL = "hardloopcoach"  # must equal the skill name in SKILL.md, or Claude rejects the upload
 SKILL_FILES = {
@@ -57,10 +59,35 @@ def build_package(path: Path, source: Path = SOURCE) -> None:
             archive.write(source / origin, f"{SKILL}/{target}")
 
 
-def build(source: Path = SOURCE, output: Path = OUTPUT) -> Path:
+def add_counter(html: str, code: str) -> str:
+    """Switch on the GoatCounter visit counter: allow its address and tell visitors about it."""
+    if not code:
+        return html
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", code):
+        raise ValueError(f"Not a GoatCounter site code: {code!r}")
+    host = f"https://{code}.goatcounter.com"
+    changes = {
+        "img-src 'self' data:": f"img-src 'self' data: {host}/count",
+        "</head>": f'  <meta name="counter" content="{host}">\n</head>',
+        "Je loopgegevens blijven op dit apparaat.</p>": "Je loopgegevens blijven op dit apparaat.</p>\n"
+        "    <p>We tellen bezoeken met GoatCounter, zonder cookies. "
+        "We zien welke schermen worden geopend, niet wie je bent of wat je loopt.</p>",
+    }
+    for old, new in changes.items():
+        if html.count(old) != 1:
+            raise ValueError(f"index.html changed, cannot add the counter at: {old}")
+        html = html.replace(old, new)
+    return html
+
+
+def build(source: Path = SOURCE, output: Path = OUTPUT, counter_code: str | None = None) -> Path:
     output.mkdir(parents=True, exist_ok=True)
     for name in SITE_FILES:
         shutil.copyfile(source / name, output / name)
+    if counter_code is None:
+        counter_code = json.loads((source / "config.json").read_text())["goatcounter_code"]
+    index = output / "index.html"
+    index.write_text(add_counter(index.read_text(), counter_code))
     build_icon(output / "icon.png")
     build_package(output / f"{SKILL}.zip", source)
     return output

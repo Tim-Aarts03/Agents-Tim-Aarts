@@ -20,13 +20,22 @@ def test_javascript_rules():
 
 
 def test_build_is_complete_and_sends_nothing_elsewhere(tmp_path: Path):
-    out = build(output=tmp_path / "site")
+    out = build(output=tmp_path / "site", counter_code="")
     for name in [*SITE_FILES, "icon.png", f"{SKILL}.zip"]:
         assert (out / name).stat().st_size > 0
     html = (out / "index.html").read_text()
     assert "default-src 'self'" in html
+    assert "goatcounter" not in html
     for name in ("app.js", "engine.js", "state.js", "strava.js"):
         assert not re.search(r"XMLHttpRequest|sendBeacon|WebSocket|fetch\(", (out / name).read_text())
+
+
+def test_counter_is_allowed_and_explained_only_with_a_valid_code(tmp_path: Path):
+    html = (build(output=tmp_path / "site", counter_code="loopcoach") / "index.html").read_text()
+    assert "img-src 'self' data: https://loopcoach.goatcounter.com/count;" in html
+    assert "We tellen bezoeken met GoatCounter" in html
+    with pytest.raises(ValueError):
+        build(output=tmp_path / "bad", counter_code='x"><script>')
 
 
 @needs_node

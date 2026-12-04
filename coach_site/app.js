@@ -1,4 +1,5 @@
 import * as coach from "./engine.js";
+import { countVisit } from "./counter.js";
 import { mergeRuns, readExport } from "./strava.js";
 import { cleanState, clear, estimateRuns, load, save } from "./state.js";
 
@@ -400,6 +401,7 @@ function render(focus = false) {
   if (!state && name !== "start") name = "";
   if (state && (name === "start" || !views[name])) name = "vandaag";
   main.innerHTML = (views[name] ?? welcomeView)();
+  countVisit(name || "welkom");
   nav.hidden = !state;
   document.body.classList.toggle("in-app", Boolean(state));
   for (const link of nav.children) {
