@@ -659,3 +659,9 @@ remember decisions and preferences across sessions.
   1. Job sources: add `https://goededoelennederland.nl/vacatures` (supplied 3 of the top 5) and replace the Zaanstad, Noord-Holland and Upfront landing pages with their direct list pages.
   2. Job scoring: unverified vacancies lose no points for unknown requirements (Tilburg tied for second on its title alone); give them a small penalty.
   3. Event scoring: add a field for whether Tim can actually get in, so a waitlisted event does not rank first.
+
+### 2026-12-04 — LinkedIn "Vacancy Friday" post from Tim
+- Tim sent a screenshot of an alumni post with 14 vacancies; added to `logs/job_leads.md` and processed the same day as a separate list (numbers 6-10, so the morning's 1-5 stayed stable). 8 leads read or seen on the employer's site, 6 not found outside LinkedIn (score 13, says little).
+- Top: Cruyff Courts project coordinator (65, but UK-based), Sport-Z programme coordinator (46), POS national coordinator (36, Halfweg: best realistic match).
+- Scoring gap: 3 and 10+ years of required experience get the same penalty, so ASICS field sales (10+ years) ranked third. Proposal, needs Tim's OK.
+- Source correction: the Cruyff Foundation does have a vacancy page (`https://www.cruyff-foundation.org/en/about/the-team/vacancies/`); `knowledge/job_sources.md` says it does not. Not edited yet.
