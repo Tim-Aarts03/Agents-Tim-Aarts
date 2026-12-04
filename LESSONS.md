@@ -687,3 +687,5 @@ remember decisions and preferences across sessions.
 - Situation: Tim wants others to use the running coach: upload history, set runs per week, get a session that adapts to missed runs. Only feasibility checked and concept questions asked; nothing built.
 - Lesson: Strava's API policy (1 June 2026, section 5.3) forbids using API data to operate an AI application, even with user consent. A user may export their own data, but whether a third-party AI service may process that file is not settled (Strava's general terms not read). Press reports say Garmin's business API is closed to new applicants.
 - Action: waiting for Tim's answers before making a plan.
+- Tim's answers (4 Dec): about 5 first users; the value is the loop "look in the morning, run, report back, next session adapts", tuned to the person; optional goals such as a marathon; after a long break the coach welcomes people back and restarts gently; free for users and for Tim; aim is many visitors.
+- Tim assumed it costs nothing because his own coach costs nothing extra. His coach runs on his Claude subscription; AI on a public site would be billed separately. Say this up front.
