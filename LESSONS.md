@@ -665,3 +665,10 @@ remember decisions and preferences across sessions.
 - Top: Cruyff Courts project coordinator (65, but UK-based), Sport-Z programme coordinator (46), POS national coordinator (36, Halfweg: best realistic match).
 - Scoring gap: 3 and 10+ years of required experience get the same penalty, so ASICS field sales (10+ years) ranked third. Proposal, needs Tim's OK.
 - Source correction: the Cruyff Foundation does have a vacancy page (`https://www.cruyff-foundation.org/en/about/the-team/vacancies/`); `knowledge/job_sources.md` says it does not. Not edited yet.
+
+### 2026-12-04 — Tim's ratings for vacancies 1-10 and the events
+- Vacancies: Red een Kind 2 (pre-master clash, faith requirement, Zwolle), UEFA hospitality 3.5 (logged 3; EURO 2028 is cool), Gemeente Tilburg 1 (far, a municipality feels "burgerlijk"), Spierfonds 3 (likes the organisation, lacks experience), Wake Up Your Mind job 3 / place 2, Cruyff UK coordinator job 4 / overall 2 (not moving for 2 days a week), Sport-Z 2, ASICS field sales 1 now / 5 later. POS selected for a letter. No number yet for POS and Cruyff fundraising.
+- For UEFA (4) and ASICS (5) the organisation rating Tim gave earlier was reused, so a low role rating does not teach that the organisation is weak.
+- Events: Xmas party 3 (might go), Dutch Job Market 2, Founders Running Club 4. Doughnut workshop: plans to sign up, no number. Serve the City: would not do it, no number. Jong VSG: not going.
+- Pattern: policy work appeals at a "cool" organisation, not at an ordinary municipality (nuance on the earlier policy ratings). Distance decides for small part-time jobs.
+- Letter writer keeps writing "poule" where "pool" is meant (also in the Happy2Move and Visma letters); fixed by the manager in the POS letter.
