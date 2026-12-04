@@ -18,7 +18,7 @@ SOURCE = Path("coach_site")
 OUTPUT = Path("output/coach-site")
 SITE_FILES = [
     "index.html", "style.css", "app.js", "engine.js", "strava.js", "state.js",
-    "strength.js", "strength-view.js", "ui.js", "counter.js", "sw.js", "icon.svg", "manifest.webmanifest",
+    "strength.js", "exercises.js", "strength-view.js", "ui.js", "counter.js", "sw.js", "icon.svg", "manifest.webmanifest",
 ]
 SKILL = "hardloopcoach"  # must equal the skill name in SKILL.md, or Claude rejects the upload
 SKILL_FILES = {
@@ -28,6 +28,7 @@ SKILL_FILES = {
     "scripts/engine.js": "engine.js",
     "scripts/state.js": "state.js",
     "scripts/strength.js": "strength.js",
+    "scripts/exercises.js": "exercises.js",
     "scripts/strava.js": "strava.js",
     "scripts/package.json": "package.json",
 }

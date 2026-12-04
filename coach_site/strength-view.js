@@ -2,7 +2,8 @@
 
 import { addDays, emptyState, formatKm, weekday } from "./engine.js";
 import { clearDraft, loadDraft, saveDraft } from "./state.js";
-import { EXERCISES, exercise, GOALS, lastResult, liftEntry, liftProgress, planLift, unanswered } from "./strength.js";
+import { EXERCISES, exercise } from "./exercises.js";
+import { GOALS, lastResult, liftEntry, liftProgress, planLift, unanswered } from "./strength.js";
 import { chips, dayChips, decimal, longDate, runDate, today } from "./ui.js";
 
 // Set by app.js: { state, store(), render(focus), say(text) }
@@ -17,10 +18,11 @@ export const closeSession = () => { open = null; };
 const kg = (item) => {
   const x = exercise(item.id);
   if (item.weight === null) return "";
-  if (x.body && !item.weight) return "zonder extra gewicht";
+  if (x.body && !item.weight) return x.range ? "" : "zonder extra gewicht";
   return `${x.body ? "+ " : ""}${String(item.weight).replace(".", ",")} kg${x.each ? " per hand" : ""}`;
 };
-const work = (item) => `${item.sets} × ${item.reps}${kg(item) && `, ${kg(item)}`}`;
+const repsLabel = (x) => (x.timed ? "Seconden" : "Herhalingen");
+const work = (item) => `${item.sets} × ${item.reps}${exercise(item.id).timed ? " sec" : ""}${kg(item) && `, ${kg(item)}`}`;
 const weightLabel = (x) => (x.body ? "Extra gewicht in kg" : x.each ? "Kg per hand" : "Gewicht in kg");
 const number = (value) => (value === null || value === undefined ? "" : String(value).replace(".", ","));
 const minutes = (seconds) => formatKm(seconds / 60);
@@ -50,18 +52,21 @@ export function demoLift(kind) {
 // ---------- setup and settings ----------
 
 const GROUPS = {
-  Benen: ["squat", "hinge", "legcurl", "legextension", "calf"],
-  Duwen: ["hpush", "vpush"],
-  Trekken: ["hpull", "vpull"],
-  "Armen, schouders en buik": ["biceps", "triceps", "lateral", "core"],
+  "Benen en billen": ["squat", "legextension", "hinge", "glute", "adductor", "legcurl", "calf"],
+  Borst: ["hpush", "fly"],
+  Rug: ["hpull", "vpull", "traps"],
+  Schouders: ["vpush", "lateral", "reardelt"],
+  Armen: ["biceps", "triceps", "forearm"],
+  "Buik en onderrug": ["core", "lowback"],
 };
+const chosen = (n) => (n ? `${n} ${n === 1 ? "oefening" : "oefeningen"} gekozen` : "Nog geen oefeningen gekozen");
 
 function exerciseRow(x, own, state) {
   const known = state?.strength ? lastResult(state, x.id) : null;
-  return `<div class="pick"><label class="check"><input type="checkbox" name="exercise" value="${x.id}" ${own ? "checked" : ""}> ${x.name}${known ? ` <span class="hint">nu ${work(known)}</span>` : ""}</label>
+  return `<div class="pick" data-find="${`${x.name} ${x.main.join(" ")}`.toLowerCase()}"><label class="check"><input type="checkbox" name="exercise" value="${x.id}" ${own ? "checked" : ""}> ${x.name}${known ? ` <span class="hint">nu ${work(known)}</span>` : ""}</label>
     ${known ? "" : `<div class="fields">
       <div class="field"><label for="w-${x.id}">${weightLabel(x)}</label><input id="w-${x.id}" name="w-${x.id}" inputmode="decimal" value="${number(own?.weight)}"></div>
-      <div class="field"><label for="r-${x.id}">Herhalingen</label><input id="r-${x.id}" name="r-${x.id}" inputmode="numeric" value="${own?.reps ?? 10}"></div></div>`}</div>`;
+      <div class="field"><label for="r-${x.id}">${repsLabel(x)}</label><input id="r-${x.id}" name="r-${x.id}" inputmode="numeric" value="${own?.reps ?? (x.timed ? 30 : 10)}"></div></div>`}</div>`;
 }
 
 function fields(state) {
@@ -73,11 +78,14 @@ function fields(state) {
     <p class="hint">Twee keer per week is genoeg om sterker te worden.</p></fieldset>
   <fieldset><legend>Hoeveel tijd heb je per keer?</legend>${chips("minutes", [30, 45, 60, 75, 90].map((m) => [m, `${m} min`]), s.minutes)}</fieldset>
   <fieldset><legend>Welke oefeningen doe je nu?</legend>
-    <p class="hint">Vink ze aan en vul in waar je nu mee traint. Begin je net? Sla dit over, dan kiest de coach.</p>
+    <p class="hint">Vink alles aan wat je doet. Je schema wordt opgebouwd uit deze oefeningen. Begin je net? Sla dit over, dan kiest de coach.</p>
+    <div class="field"><label for="find">Zoek op naam of spiergroep</label><input type="search" id="find" placeholder="leg press" autocomplete="off"></div>
+    <p id="chosen" role="status">${chosen(s.exercises.length)}</p>
     ${Object.entries(GROUPS).map(([name, patterns]) => {
       const list = EXERCISES.filter((x) => patterns.includes(x.pattern));
       return `<details ${list.some((x) => own[x.id]) ? "open" : ""}><summary>${name}</summary>${list.map((x) => exerciseRow(x, own[x.id], state)).join("")}</details>`;
     }).join("")}
+    <p class="hint">Staat je oefening er niet bij? Kies de oefening die er het meest op lijkt.</p>
   </fieldset>`;
 }
 
@@ -103,11 +111,25 @@ export function readSetup(form, state) {
     const weight = text ? decimal(text) : x.body ? 0 : null;
     const reps = Number(data.get(`r-${id}`));
     if (text && !(weight >= 0 && weight <= 500)) throw new Error(`Controleer het gewicht bij ${x.name}.`);
-    if (!(Number.isInteger(reps) && reps >= 1 && reps <= 50)) throw new Error(`Vul bij ${x.name} 1 tot 50 herhalingen in.`);
+    if (!(Number.isInteger(reps) && reps >= 1 && reps <= 100)) throw new Error(`Vul bij ${x.name} 1 tot 100 ${repsLabel(x).toLowerCase()} in.`);
     return { id, weight, reps };
   });
   return { startedOn: state?.strength?.startedOn ?? today(), goal: data.get("liftGoal"), days, minutes: Number(data.get("minutes")), exercises };
 }
+
+/** Shows only matching exercises; without a search term, only the groups with a choice stay open. */
+document.addEventListener("input", ({ target }) => {
+  if (target.id !== "find") return;
+  const words = target.value.toLowerCase().split(/[\s-]+/).filter(Boolean);
+  for (const row of document.querySelectorAll(".pick")) row.hidden = !words.every((w) => row.dataset.find.includes(w));
+  for (const group of new Set([...document.querySelectorAll(".pick")].map((row) => row.parentElement))) {
+    group.hidden = !group.querySelector(".pick:not([hidden])");
+    group.open = words.length > 0 || Boolean(group.querySelector(":checked"));
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.target.id === "find" && event.key === "Enter") event.preventDefault(); // would save the form
+});
 
 // ---------- today ----------
 
@@ -143,7 +165,7 @@ function liftRow(item, draft) {
     <details><summary>Aanpassen<span class="sr"> van ${x.name}</span></summary><div class="stack">
       <p class="hint">${x.cue}</p>
       <div class="fields">${unknown ? "" : weight}
-        <div class="field"><label for="did-r-${x.id}">Herhalingen</label><input id="did-r-${x.id}" data-edit="reps" inputmode="numeric" value="${edit.reps ?? item.reps}"></div></div>
+        <div class="field"><label for="did-r-${x.id}">${repsLabel(x)}</label><input id="did-r-${x.id}" data-edit="reps" inputmode="numeric" value="${edit.reps ?? item.reps}"></div></div>
       <div class="row"><label class="check"><input type="checkbox" data-edit="skip" ${edit.skip ? "checked" : ""}> Niet gedaan</label>
         <label class="check"><input type="checkbox" data-edit="sore" ${edit.sore ? "checked" : ""}> Dit deed pijn</label></div>
     </div></details>${unknown ? weight : ""}</li>`;
@@ -275,6 +297,10 @@ export function change(target) {
     document.querySelector(`[name="easy"][value="${target.value}"]`)?.focus();
     return true;
   }
+  if (target.name === "exercise") {
+    document.querySelector("#chosen").textContent = chosen(document.querySelectorAll('[name="exercise"]:checked').length);
+    return true;
+  }
   const row = target.closest(".lift");
   if (!row) return false;
   const { id } = row.dataset;
@@ -288,7 +314,7 @@ export function change(target) {
     if (target.type === "checkbox") edit[field] = target.checked;
     else {
       const value = decimal(target.value);
-      const valid = field === "reps" ? Number.isInteger(value) && value >= 1 && value <= 50 : value !== null && value >= 0 && value <= 500;
+      const valid = field === "reps" ? Number.isInteger(value) && value >= 1 && value <= 100 : value !== null && value >= 0 && value <= 500;
       if (valid) edit[field] = value;
       else delete edit[field];
       target.setAttribute("aria-invalid", String(!valid && target.value.trim() !== ""));
@@ -306,7 +332,10 @@ export function change(target) {
 export function progressView(state, now) {
   const { rows, sets } = liftProgress(state, now);
   const recent = [...state.lifts].reverse().slice(0, 8);
-  const short = (r) => `${number(r.weight)} kg<br><span class="hint">${r.reps} keer</span>`;
+  const short = (r) => {
+    const count = `${r.reps} ${exercise(r.id).timed ? "sec" : "keer"}`;
+    return r.weight ? `${number(r.weight)} kg<br><span class="hint">${count}</span>` : count;
+  };
   return `<div class="page">
     <div class="intro"><h1>${rows.length ? "Dit til je nu" : "Nog geen trainingen"}</h1>
       <p>${rows.length ? "Over 4 weken is een verwachting: zo ver kom je als je trainingen lukken." : "Na je eerste training zie je hier per oefening hoe je vooruitgaat."}</p></div>

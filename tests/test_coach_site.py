@@ -26,7 +26,7 @@ def test_build_is_complete_and_sends_nothing_elsewhere(tmp_path: Path):
     html = (out / "index.html").read_text()
     assert "default-src 'self'" in html
     assert "goatcounter" not in html
-    for name in ("app.js", "engine.js", "state.js", "strava.js", "strength.js", "strength-view.js", "ui.js"):
+    for name in ("app.js", "engine.js", "state.js", "strava.js", "strength.js", "exercises.js", "strength-view.js", "ui.js"):
         assert not re.search(r"XMLHttpRequest|sendBeacon|WebSocket|fetch\(", (out / name).read_text())
 
 

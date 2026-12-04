@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { addDays, emptyState } from "../engine.js";
 import { cleanState } from "../state.js";
+import { EXERCISES, exercise } from "../exercises.js";
 import * as s from "../strength.js";
 
 const TODAY = "2026-12-04"; // Friday
@@ -32,6 +33,12 @@ test("a heavier goal converts the weight, at most 25% up", () => {
   const press = find(s.planLift(member({ goal: "strength" }), TODAY), "legpress");
   assert.equal(press.reps, 3);
   assert.ok(press.weight > 120 && press.weight <= 150);
+});
+
+test("rounding a light weight down is made up for with repetitions", () => {
+  const state = member({ goal: "strength", exercises: [{ id: "legpress", weight: 30, reps: 10 }] });
+  const press = find(s.planLift(state, TODAY), "legpress");
+  assert.deepEqual([press.weight, press.reps], [30, 6]);
 });
 
 test("one step a week, or at once after doing more or calling it too light", () => {
@@ -76,15 +83,15 @@ test("every setup reaches the minimum sets for legs, chest and back, within the 
 
 test("no heavy legs the day before the hard or long run", () => {
   const state = member({ days: [2, 4, 6], runDays: [1, 3, 5, 7] });
-  assert.ok(s.planLift(state, "2026-12-08").items.every((i) => !s.isLeg(s.exercise(i.id))));
-  assert.ok(s.planLift(state, "2026-12-10").items.some((i) => s.isLeg(s.exercise(i.id))));
+  assert.ok(s.planLift(state, "2026-12-08").items.every((i) => !s.isLeg(exercise(i.id))));
+  assert.ok(s.planLift(state, "2026-12-10").items.some((i) => s.isLeg(exercise(i.id))));
 });
 
 test("legs get one normal session a week, whatever the running days are", () => {
   for (const days of [[2], [7], [2, 7], [2, 4, 7], [1, 2, 4, 5], [1, 2, 3, 4, 5, 6, 7]]) {
     const state = member({ days, runDays: [1, 3, 5, 7] });
     const week = [0, 1, 2, 3, 4, 5, 6].flatMap((i) => s.planLift(state, addDays(TODAY, i)).items);
-    assert.ok(week.some((i) => !i.light && s.exercise(i.id).pattern === "squat"), String(days));
+    assert.ok(week.some((i) => !i.light && exercise(i.id).pattern === "squat"), String(days));
   }
 });
 
@@ -108,7 +115,7 @@ test("tired, ill and pain change the session, but a light day does not lower lat
   state.checkins["2026-12-07"] = "sick";
   assert.equal(s.planLift(state, "2026-12-07").items.length, 0);
   state.sore.bench = TODAY;
-  assert.ok(s.planLift(state, "2026-12-09").items.every((i) => s.exercise(i.id).pattern !== "hpush"));
+  assert.ok(s.planLift(state, "2026-12-09").items.every((i) => exercise(i.id).pattern !== "hpush"));
 });
 
 test("a new exercise without a weight can be ticked off and is asked again", () => {
@@ -120,6 +127,39 @@ test("a new exercise without a weight can be ticked off and is asked again", () 
   assert.equal(find(next, session.items[0].id).weight, null);
   assert.equal(find(next, session.items[1].id).weight, 30);
   assert.equal(s.liftProgress(state, TODAY).rows.length, 1);
+});
+
+test("the plan is built from someone's own exercises, and each one gets its turn", () => {
+  const ids = ["squat", "legpress", "legextension", "deadlift", "legcurl", "hipthrust", "calf", "bench", "inclinedb", "cablefly", "ohp", "lateral",
+    "facepull", "barbellrow", "pulldown", "pullup", "curl", "hammercurl", "pushdown", "plank", "legraise"];
+  for (const goal of Object.keys(s.GOALS)) {
+    for (const days of [[1, 3, 5], [1, 2, 4, 5]]) {
+      const state = member({ goal, days, exercises: ids.map((id) => ({ id, weight: exercise(id).body ? 0 : 40, reps: 10 })) });
+      train(state, TODAY, 28);
+      const done = new Set(state.lifts.flatMap((l) => l.items.map((i) => i.id)));
+      assert.deepEqual(ids.filter((id) => !done.has(id)), [], `${goal} ${days}`);
+      assert.deepEqual([...done].filter((id) => !ids.includes(id)), [], `${goal} ${days}`);
+    }
+  }
+});
+
+test("bodyweight exercises keep the repetitions someone already does", () => {
+  const exercises = [{ id: "pushup", weight: 0, reps: 35 }, { id: "plank", weight: 0, reps: 45 }];
+  const state = member({ exercises });
+  train(state, TODAY, 14);
+  assert.equal(s.lastResult(state, "pushup").reps, 35);
+  assert.equal(s.lastResult(state, "plank").reps, 50);
+});
+
+test("the exercise library is complete and every exercise can be planned for half a year", () => {
+  assert.equal(new Set(EXERCISES.map((x) => x.id)).size, EXERCISES.length);
+  assert.equal(new Set(EXERCISES.map((x) => x.name)).size, EXERCISES.length);
+  for (const x of EXERCISES) {
+    const state = member({ minutes: 90, exercises: [{ id: x.id, weight: x.body ? 0 : 20, reps: 10 }] });
+    train(state, TODAY, 182);
+    assert.ok(s.lastResult(state, x.id), x.id);
+    assert.deepEqual(cleanState(state).lifts, state.lifts, x.id);
+  }
 });
 
 test("asks once about a missed answer", () => {

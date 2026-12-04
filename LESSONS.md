@@ -715,4 +715,5 @@ remember decisions and preferences across sessions.
 ### 2026-12-04 — Strength coach built
 - Tim's rule for logging: as easy as possible. Everything is filled in beforehand; one tap on "Alles gedaan" saves it, and only differences are changed. Apply this to every form we make.
 - Lesson: simulating half a year showed impossible progress (shoulder press 16 → 44 kg), too few sets in short weeks, and people who never got a normal leg session because of their running days. All three are now fixed and tested.
+- Tim's feedback: exercise names in English (leg press, chest press), because that is how people know them from the gym; let people enter as many exercises as they do, and build the plan from those. Now 100 exercises with search (`coach_site/exercises.js`); the coach adds one only for a movement someone does not train or when time is left.
 - "Beweegcoach" is a working title, because "Loopcoach" no longer covers both; Tim has not chosen a name yet.

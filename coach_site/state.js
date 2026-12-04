@@ -1,7 +1,8 @@
 // The visitor's data: kept in this browser only, and checked when a backup is loaded.
 
 import { addDays, emptyState } from "./engine.js";
-import { exercise, GOALS } from "./strength.js";
+import { exercise } from "./exercises.js";
+import { GOALS } from "./strength.js";
 
 const KEY = "loopcoach";
 const DRAFT = "loopcoach-draft";
@@ -21,7 +22,7 @@ function cleanStrength(s) {
     days: days(s.days),
     minutes: [30, 45, 60, 75, 90].includes(s.minutes) ? s.minutes : 60,
     exercises: (Array.isArray(s.exercises) ? s.exercises : [])
-      .filter((e) => known(e?.id) && whole(e.reps, 1, 50))
+      .filter((e) => known(e?.id) && whole(e.reps, 1, 100))
       .map((e) => ({ id: e.id, weight: num(e.weight, 0, 500), reps: e.reps })),
   };
 }
@@ -29,7 +30,7 @@ function cleanStrength(s) {
 function cleanLift(lift) {
   if (!isDay(lift?.day) || !["full", "upper", "lower"].includes(lift.type) || !Array.isArray(lift.items)) return null;
   const items = lift.items
-    .filter((i) => known(i?.id) && whole(i.sets, 1, 10) && [i.reps, i.target, i.lo, i.hi].every((v) => whole(v, 1, 50)))
+    .filter((i) => known(i?.id) && whole(i.sets, 1, 10) && [i.reps, i.target, i.lo, i.hi].every((v) => whole(v, 1, 100)))
     .map((i) => {
       const item = { id: i.id, sets: i.sets, weight: num(i.weight, 0, 500), reps: i.reps, target: i.target, lo: i.lo, hi: i.hi };
       if (i.light === true) item.light = true;
@@ -110,7 +111,7 @@ export function loadDraft(day) {
       if (!known(id)) continue;
       draft.edits[id] = { skip: e.skip === true, sore: e.sore === true };
       if (num(e.weight, 0, 500) !== null) draft.edits[id].weight = e.weight;
-      if (whole(e.reps, 1, 50)) draft.edits[id].reps = e.reps;
+      if (whole(e.reps, 1, 100)) draft.edits[id].reps = e.reps;
     }
   } catch { /* nothing saved yet */ }
   return draft;
