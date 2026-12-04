@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "loopcoach",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "output/coach-site"],
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["-m", "tools.coach_site_serve"],
       "port": 8765
     }
   ]

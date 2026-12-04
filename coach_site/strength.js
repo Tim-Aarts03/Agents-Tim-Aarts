@@ -1,7 +1,7 @@
 // Strength coach rules: pure functions, no AI, no network, no storage.
 // Sources for the numbers: knowledge/strength_principles.md
 
-import { addDays, daysBetween, formatKm, painActive, weekday, weekRoles } from "./engine.js";
+import { addDays, daysBetween, formatKm, habitProfile, painActive, weekday, weekRoles } from "./engine.js";
 import { exercise } from "./exercises.js";
 
 const LEGS = ["squat", "hinge", "glute", "legcurl", "legextension", "adductor", "calf"];
@@ -62,10 +62,13 @@ export function scheme(goal, x, novice = false) {
 
 // ---------- week layout ----------
 
+/** The hard and long run days, as someone really runs them. */
+const runRoles = (state) => weekRoles(habitProfile(state, state.runs.reduce((last, r) => (r.day > last ? r.day : last), "")));
+
 /** Session type per gym day; legs stay away from the day before a hard or long run. */
 export function weekPlan(state) {
   const days = [...state.strength.days].sort((a, b) => a - b);
-  const roles = weekRoles(state.profile);
+  const roles = runRoles(state);
   const tomorrow = (d) => roles[(d % 7) + 1];
   let blocked = days.filter((d) => ["quality", "long"].includes(tomorrow(d)));
   // Legs need one normal session a week; the day before the (slow) long run is then the best choice.
@@ -253,7 +256,7 @@ export function planLift(state, date, today = date) {
   else if (tired) why = "Je bent moe, dus vandaag lichter en korter.";
   else if (checkin === "time") why = "Weinig tijd, dus alleen de belangrijkste oefeningen.";
   else if (novice) why = "Leer eerst de bewegingen. Daarna worden de gewichten zwaarder.";
-  else if (day.type === "upper" && weekRoles(state.profile)[(weekday(date) % 7) + 1] && strength.days.length <= 3) why = "Geen benen vandaag, want morgen is een zware of lange looptraining.";
+  else if (day.type === "upper" && runRoles(state)[(weekday(date) % 7) + 1] && strength.days.length <= 3) why = "Geen benen vandaag, want morgen is een zware of lange looptraining.";
   else why = { strength: "Zwaar en weinig herhalingen. Neem de tijd tussen je sets.", muscle: "Genoeg sets met een stevig gewicht: daar groeien je spieren van.", running: "Sterke benen maken je hardlopen zuiniger.", fit: "Je hele week telt. Regelmaat is belangrijker dan zwaar." }[strength.goal];
   return { type: day.type, title: template.title, why, items, paired, minutes: Math.round(used / 5) * 5, notes };
 }

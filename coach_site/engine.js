@@ -250,6 +250,21 @@ export function weekRoles(profile) {
   return roles;
 }
 
+/** The profile with 'choose for me' filled in from someone's own habits: their long and their fast day. */
+export function habitProfile(state, today) {
+  const { profile } = state;
+  const recent = state.runs.filter((r) => r.km && r.time_s && r.day <= today && daysBetween(r.day, today) <= 42);
+  const days = profile.runDays
+    .map((day) => ({ day, runs: recent.filter((r) => weekday(r.day) === day) }))
+    .filter((d) => d.runs.length >= 3)
+    .map((d) => ({ day: d.day, km: median(d.runs.map((r) => r.km)), pace: median(d.runs.map((r) => r.time_s / r.km)) }));
+  const [fast, nextFast] = [...days].sort((a, b) => a.pace - b.pace);
+  const hard = profile.qualityDay ?? (nextFast && fast.pace <= nextFast.pace * 0.93 && fast.day !== profile.longDay ? fast.day : null);
+  const [far, nextFar] = days.filter((d) => d.day !== hard).sort((a, b) => b.km - a.km);
+  const long = profile.longDay ?? (nextFar && far.km >= nextFar.km * 1.15 ? far.day : null);
+  return { ...profile, longDay: long, qualityDay: hard };
+}
+
 // ---------- pain, feel and walk-run progress ----------
 
 export function painActive(state, today) {
@@ -434,7 +449,7 @@ function racePhase(profile, date) {
  * Deterministic: the same data always gives the same session.
  */
 export function planSession(state, date, today = date) {
-  const { profile } = state;
+  const profile = habitProfile(state, today);
   const role = weekRoles(profile)[weekday(date)];
   const checkin = state.checkins[date];
   const race = racePhase(profile, date);
@@ -499,8 +514,11 @@ export function planSession(state, date, today = date) {
   const roles = Object.values(weekRoles(profile));
   const unit = target / sum(roles.map((r) => weight[r]));
   let km = unit * weight[role];
-  if (roles.includes("long") && profile.goal === "marathon" && !back && !race.baseDate && !easyWeek && !isTired) {
-    const long = Math.max(unit * weight.long, Math.min(longest * SPIKE_LIMIT, target * 0.5, 32));
+  if (roles.includes("long") && !back) {
+    // Build on the long run someone already does, not only on an even share of the week.
+    const building = profile.goal === "marathon" && !race.baseDate && !easyWeek && !isTired;
+    const own = building ? Math.min(longest * SPIKE_LIMIT, target * 0.5, 32) : Math.min((longest * target) / base, target * 0.4);
+    const long = Math.max(unit * weight.long, own);
     km = role === "long" ? long : (target - long) / (roles.length - 1);
   }
   const maxMinutes = profile.goal === "marathon" ? 180 : 150;
@@ -535,7 +553,7 @@ export function planSession(state, date, today = date) {
   else if (session.type === "quality") session.why = "De enige zware training van deze week. Hier word je sneller van.";
   else if (growing && hardLast) session.why = "De vorige keer was zwaar, dus je doet er nu niets bij.";
   else if (growing && good) session.why = "De laatste trainingen gingen goed, dus je mag iets meer.";
-  else if (role === "long") session.why = "Je langste loop van de week. Hiermee bouw je uithoudingsvermogen op.";
+  else if (role === "long") session.why = "Een langere, rustige loop. Hiermee bouw je uithoudingsvermogen op.";
   else session.why = "Rustig lopen is de basis. Het moet makkelijk voelen.";
 
   if (last?.hr && ctx.easyMax && last.hr > ctx.easyMax && last.plannedType !== "quality" && session.type !== "quality") {

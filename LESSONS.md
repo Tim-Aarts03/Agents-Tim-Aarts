@@ -726,3 +726,7 @@ remember decisions and preferences across sessions.
 ### 2026-12-04 — Running rules checked against research
 - Tim asked whether running is as well researched as strength, with nothing guessed. It was not: 11 studies versus about 20. `knowledge/running_principles.md` is now rebuilt from PubMed abstracts, with every own choice marked as such.
 - Lesson: researching the rules was not enough; measuring what the engine prescribes showed the marathon build-up stops at 14 km and intervals are too short. Always compare output with the evidence, not only the rules. Tim approved the six changes; they are in `coach_site/engine.js` and in `tools/running.py` + his own planner. A test keeps both equal: change them together.
+
+### 2026-12-04 — Site ignored Tim's own long run
+- Tim saw a 9.5 km "longest run of the week" on Sunday after running 12 km on Monday. The site always chose Sunday and an even share of the week. It now learns the long and hard day from someone's runs and builds on their own long run.
+- The browser kept showing old files after updates. Local preview now runs through `tools/coach_site_serve.py` (no caching). Lesson: test a change with Tim's real data before saying it is done, not only with made-up runners.

@@ -202,6 +202,22 @@ test("good runs give a little more, a heavy run nothing extra", () => {
   assert.match(km(2).why, /niets bij/);
 });
 
+test("the plan follows someone's own long and hard day", () => {
+  const state = runner({ weeks: 0, profile: { runDays: [1, 3, 5, 7] } });
+  for (let i = 42; i > 0; i--) {
+    const day = e.addDays(TODAY, -i);
+    const habit = { 1: [12, 357], 3: [10, 305], 5: [6.5, 380] }[e.weekday(day)];
+    if (habit) state.runs.push(run(day, ...habit));
+  }
+  const [sunday, monday, wednesday] = ["2026-12-06", "2026-12-07", "2026-12-09"].map((d) => e.planSession(state, d, TODAY));
+  assert.equal(sunday.type, "easy");
+  assert.equal(monday.type, "long");
+  assert.ok(monday.km >= 11 && monday.km <= 13.2, String(monday.km));
+  assert.equal(wednesday.type, "quality");
+  state.profile.longDay = 7; // an own choice always wins
+  assert.equal(e.planSession(state, "2026-12-06", TODAY).type, "long");
+});
+
 test("a single GPS error does not set the paces", () => {
   const state = runner();
   const before = e.estimateFitness(state, TODAY).value;
