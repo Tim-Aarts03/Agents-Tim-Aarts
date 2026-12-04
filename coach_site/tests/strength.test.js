@@ -81,6 +81,18 @@ test("every setup reaches the minimum sets for legs, chest and back, within the 
   }
 });
 
+test("an hour holds a realistic number of exercises", () => {
+  for (const goal of Object.keys(s.GOALS)) {
+    for (const days of [[2, 5], [1, 2, 4, 5]]) {
+      const state = member({ goal, days, minutes: 60 });
+      for (let i = 0; i < 7; i++) {
+        const { items } = s.planLift(state, addDays(TODAY, i));
+        assert.ok(!items.length || (items.length >= 4 && items.length <= 6), `${goal} ${days}: ${items.length}`);
+      }
+    }
+  }
+});
+
 test("no heavy legs the day before the hard or long run", () => {
   const state = member({ days: [2, 4, 6], runDays: [1, 3, 5, 7] });
   assert.ok(s.planLift(state, "2026-12-08").items.every((i) => !s.isLeg(exercise(i.id))));

@@ -743,3 +743,7 @@ remember decisions and preferences across sessions.
 
 ### 2026-12-04 — One exercise per movement on full body days
 - Tim: flat and incline dumbbell press in one full body session is not useful. Full body days now have one press and one row; similar exercises take turns, and free time goes to a body part that had no turn yet. Upper body days may still have two.
+
+### 2026-12-04 — Seven exercises in an hour is not realistic
+- Tim tested as a new user: 7 exercises in 60 minutes cannot be done. The time estimate counted 1 minute per exercise for walking, setting up and warm-up sets; now 3. An hour holds about 5 exercises (6 for runners with 2 sets).
+- He gave his own session as an example only, not as a rule: supersets stay limited to short sessions until he decides.

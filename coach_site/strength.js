@@ -27,7 +27,8 @@ const TEMPLATES = {
   },
   upper: {
     title: "Bovenlichaam",
-    core: 5,
+    // Three fixed movements; the rest of the hour is for the exercises that waited longest.
+    core: 3,
     fits: (x) => !isLeg(x),
     versions: [
       ["hpush", "hpull", "vpush", "vpull", "hpush", "biceps", "triceps", "lateral", "core"],
@@ -166,7 +167,9 @@ const breakFactor = (days) => (days >= 70 ? 0.7 : days >= 28 ? 0.8 : days >= 14 
 
 // ---------- the session ----------
 
-const minutesFor = (item, paired) => (item.sets * (0.75 + item.rest / 60)) * (paired ? 0.65 : 1) + 1;
+// Walking over, setting up and light warm-up sets. Own estimate, checked against real gym sessions.
+const SETUP_MINUTES = 3;
+const minutesFor = (item, paired) => (item.sets * (0.75 + item.rest / 60)) * (paired ? 0.65 : 1) + SETUP_MINUTES;
 
 const restDay = (title, why) => ({ type: "rest", title, why, items: [], minutes: 0, notes: [] });
 
@@ -193,7 +196,7 @@ export function planLift(state, date, today = date) {
   if (legPain) notes.push("Je gaf bij hardlopen pijn aan. Daarom vandaag geen beenoefeningen.");
   const soreMuscles = Object.keys(state.sore).flatMap((id) => exercise(id).main);
   const available = checkin === "time" ? Math.min(30, strength.minutes) : strength.minutes;
-  const paired = available <= 45 && strength.goal !== "strength";
+  const paired = available <= (strength.goal === "strength" ? 30 : 45);
   let used = 5; // warm-up
   const items = [];
 
@@ -220,7 +223,12 @@ export function planLift(state, date, today = date) {
     } else if (factor < 1 && item.weight) {
       Object.assign(item, { weight: floorTo(item.weight * factor, x.step), reps: s.lo, back: true, note: "Lichter na je pauze" });
     }
-    const cost = minutesFor(item, paired);
+    let cost = minutesFor(item, paired);
+    // An extra heavy exercise still gets its turn, with fewer sets.
+    if (!essential && used + cost > available && item.rest > 120) {
+      Object.assign(item, { sets: 2, rest: 120 });
+      cost = minutesFor(item, paired);
+    }
     if (!essential && used + cost > available) return;
     used += cost;
     item.target = item.reps;
@@ -228,8 +236,7 @@ export function planLift(state, date, today = date) {
   }
 
   const patterns = template.versions[version % 2];
-  // Only muscle growth needs the second chest exercise of the upper body day.
-  const core = strength.goal === "muscle" ? template.core : 4;
+  const { core } = template;
   for (const pattern of patterns.slice(0, core)) add(pick(pattern));
 
   // Time left: first the own exercises that waited longest, spread over the muscles.
