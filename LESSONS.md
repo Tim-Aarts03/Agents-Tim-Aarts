@@ -763,3 +763,6 @@ remember decisions and preferences across sessions.
 
 ### 2026-12-05 — Phone mode for the local coach site
 - Preview `loopcoach-phone` (`--phone`) serves the site to the home wifi for testing on a phone; switch back to `loopcoach` afterwards. Copying Tim's data (`/overzetten`) only works from this Mac itself, checked by the connecting address, not only the Host header.
+
+### 2026-12-05 — Movement Coach online for testers
+- Approved by Tim: public repository `Tim-Aarts03/movement-coach` with only the built site, on GitHub Pages. Publish a new version only after Tim's OK (`.venv/bin/python -m tools.coach_site_publish`). The privacy page names GitHub as host.

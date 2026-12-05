@@ -12,7 +12,7 @@ export function privacyView() {
       <p>Iedereen die jouw browser gebruikt, kan deze gegevens zien. Een back-up heeft geen wachtwoord, dus bewaar hem op een veilige plek.</p></section>
     <section class="stack"><h2>Wat er naar buiten gaat</h2>
       <ul>
-        <li>De partij waar deze site staat, ontvangt bij elk bezoek technische gegevens, zoals je IP-adres. Dat is nodig om de site te tonen.</li>
+        <li>Deze site staat bij GitHub Pages van GitHub, een bedrijf van Microsoft. GitHub ontvangt bij elk bezoek technische gegevens, zoals je IP-adres. Dat is nodig om de site te tonen.</li>
         ${meta("counter") ? "<li>We tellen bezoeken met GoatCounter, zonder cookies. We zien welke schermen worden geopend en via welke site je komt. GoatCounter ontvangt daarbij technische gegevens, zoals je IP-adres.</li>" : ""}
       </ul>
       <p>We plaatsen geen cookies en verkopen geen gegevens.</p></section>
@@ -21,6 +21,6 @@ export function privacyView() {
     <section class="stack"><h2>Vragen of een klacht</h2>
       ${contact ? `<p>Mail T.A Vitality: <a href="mailto:${contact}">${contact}</a>.</p>` : ""}
       <p>Je kunt ook een klacht indienen bij de <a href="https://www.autoriteitpersoonsgegevens.nl" target="_blank" rel="noreferrer">Autoriteit Persoonsgegevens</a>.</p>
-      <p class="hint">Laatst bijgewerkt op 4 december 2026.</p></section>
+      <p class="hint">Laatst bijgewerkt op 5 december 2026.</p></section>
   </div>`;
 }
