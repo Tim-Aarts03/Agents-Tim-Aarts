@@ -9,6 +9,7 @@ so Excel rebuilds every cached value when Tim opens the file.
 
 from __future__ import annotations
 
+import html
 import re
 import shutil
 import zipfile
@@ -110,7 +111,7 @@ def _tables(z: zipfile.ZipFile) -> dict[str, TableInfo]:
         ref = re.search(r'<table [^>]*\bref="([A-Z]+)(\d+):([A-Z]+)(\d+)"', xml)
         if not dn or not ref:
             continue
-        cols = re.findall(r'<tableColumn [^>]*name="([^"]+)"', xml)
+        cols = [html.unescape(c) for c in re.findall(r'<tableColumn [^>]*name="([^"]+)"', xml)]
         out[dn.group(1)] = TableInfo(dn.group(1), name, ref.group(1), ref.group(3), int(ref.group(2)),
                                      int(ref.group(4)), cols)
     return out
@@ -224,9 +225,10 @@ def _extend_table(xml: str, t: TableInfo, new_last: int) -> str:
     return xml.replace(f'ref="{old}"', f'ref="{new}"')
 
 
-def _extend_charts(files: dict[str, str], tables: list[TableInfo], old_last: int, new_last: int) -> None:
+def _extend_charts(files: dict[str, str], tables: list[TableInfo], old_last: int, new_last: int,
+                   sheet: str = SHEET) -> None:
     letters = {idx_to_col(i) for t in tables for i in range(col_to_idx(t.first_col), col_to_idx(t.last_col) + 1)}
-    pat = re.compile(rf"((?:'{SHEET}'|{SHEET})!)\$([A-Z]+)\$(\d+):\$([A-Z]+)\${old_last}\b")
+    pat = re.compile(rf"((?:'{sheet}'|{sheet})!)\$([A-Z]+)\$(\d+):\$([A-Z]+)\${old_last}\b")
 
     def fix(m: re.Match[str]) -> str:
         if m.group(2) == m.group(4) and m.group(2) in letters:
@@ -260,6 +262,7 @@ def _force_recalc(files: dict[str, str]) -> None:
 
 _CELL_RE = re.compile(r'<c r="([A-Z]+\d+)"((?:\s[^>/]*)?)>(.*?)</c>', re.S)
 _STRUCT_RE = re.compile(r"(Tabel\d+)\[\[#This Row\],\[([^\]]+)\]\]")
+_STRUCT_SPAN_RE = re.compile(r"(Tabel\d+)\[\[#This Row\],\[([^\]]+)\]:\[([^\]]+)\]\]")
 _RANGE_RE = re.compile(r"(?<![A-Za-z$])\$?([A-Z]{1,3})\$?(\d+):\$?([A-Z]{1,3})\$?(\d+)")
 _REF_RE = re.compile(r"(?<![A-Za-z$])\$?([A-Z]{1,3})\$?(\d+)(?![\d(])")
 _SAFE_RE = re.compile(r"^[\d.+\-*/(),\s]*$")
@@ -271,6 +274,7 @@ def _fmt(v: float) -> str:
 
 def _evaluate(formula: str, row: int, values: dict[str, float], tables: dict[str, TableInfo]) -> float | None:
     """Evaluate the simple formulas Tim uses (+ - * /, SUM, AVERAGE, cell refs, this-row table refs)."""
+    formula = html.unescape(formula)  # read from XML: S&amp;P
     if "!" in formula:
         return None
 
@@ -280,15 +284,21 @@ def _evaluate(formula: str, row: int, values: dict[str, float], tables: dict[str
             raise KeyError(m.group(0))
         return f"{t.col_letter(m.group(2))}{row}"
 
+    def span(m: re.Match[str]) -> str:
+        t = tables.get(m.group(1))
+        if t is None or m.group(2) not in t.columns or m.group(3) not in t.columns:
+            raise KeyError(m.group(0))
+        return f"{t.col_letter(m.group(2))}{row}:{t.col_letter(m.group(3))}{row}"
+
     try:
-        expr = _STRUCT_RE.sub(struct, formula)
+        expr = _STRUCT_RE.sub(struct, _STRUCT_SPAN_RE.sub(span, formula))
     except KeyError:
         return None
 
     def rng(m: re.Match[str]) -> str:
         c1, r1, c2, r2 = col_to_idx(m.group(1)), int(m.group(2)), col_to_idx(m.group(3)), int(m.group(4))
         refs = [f"{idx_to_col(c)}{r}" for r in range(r1, r2 + 1) for c in range(c1, c2 + 1)]
-        return ",".join(f"({values.get(x, 0.0):.12f})" for x in refs)
+        return ",".join(f"({values[x]:.12f})" for x in refs if x in values)  # blanks skipped, as Excel
 
     expr = _RANGE_RE.sub(rng, expr)
     expr = _REF_RE.sub(lambda m: f"({values.get(m.group(1) + m.group(2), 0.0):.12f})", expr)
@@ -309,6 +319,11 @@ def _evaluate(formula: str, row: int, values: dict[str, float], tables: dict[str
         return None
 
 
+def _numeric(attrs: str) -> bool:
+    t = re.search(r'\bt="([^"]*)"', attrs)
+    return t is None or t.group(1) == "n"
+
+
 def recalc(sheet: str, tables: dict[str, TableInfo]) -> str:
     """Store fresh results with every formula, so viewers that do not calculate (Quick Look,
     Protected View) still show the numbers; Excel recalculates anyway on load."""
@@ -320,7 +335,7 @@ def recalc(sheet: str, tables: dict[str, TableInfo]) -> str:
         if f:
             formulas[ref] = f.group(1)
         v = re.search(r"<v>([^<]*)</v>", body)
-        if v and 't="' not in attrs:
+        if v and _numeric(attrs):
             try:
                 values[ref] = float(v.group(1))
             except ValueError:
@@ -338,7 +353,7 @@ def recalc(sheet: str, tables: dict[str, TableInfo]) -> str:
 
     def put(m: re.Match[str]) -> str:
         ref, attrs, body = m.groups()
-        if ref not in formulas or ref not in values or 't="' in attrs:
+        if ref not in formulas or ref not in values or not _numeric(attrs):
             return m.group(0)
         f = re.search(r"<f>.*?</f>", body, re.S).group(0)
         return f'<c r="{ref}"{attrs}>{f}<v>{_fmt(values[ref])}</v></c>'

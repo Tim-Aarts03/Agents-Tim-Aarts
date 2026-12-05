@@ -774,3 +774,8 @@ remember decisions and preferences across sessions.
 - Salary from Bilboa goes in the month it is for ("Salary for October", paid 2 Nov → October row). Tim gives the 'Bezittingen' balances himself; Tim works with the copy in `knowledge/`, not the original.
 - Tim's workbook has 5 charts: openpyxl drops them on save, so `tools/cashflow_xlsx.py` patches the XML. Empty cells can carry a stray date style: take the number format from the row above.
 - Tim saw empty expense cells after the first cashflow write: formulas without a stored result show blank in viewers that do not calculate. The tool now stores every formula's result itself (checked: 107/107 equal to Excel's own values). Check a workbook write with `load_workbook(data_only=True)`, not only the formulas.
+
+### 2026-12-05 — Invest sheet (imaginary portfolio) filled automatically
+- Tim's portfolio uses mixed currencies on purpose. Listings were found by matching his own past prices (median diff 0.0–1.4%): MC.PA, ASML.AS, TSLA, NVDA, UNA.AS, PEP, NNN1.F, NVO, ADB.DE, MELI, SMSD.IL (Samsung preferred GDR, USD), PLTR, QUBT, VUSA.AS (S&P). Stooq has a bot check: not used.
+- Tim fixed the dates: second 15-08 row is 15-09, the empty row is 15-10. Scheduled task `invest-portfolio-16th` fills each 15th on the 16th; columns AJ:AM are his real holdings, never touched.
+- Table column names and formulas in the XML are escaped (`S&amp;P`), and openpyxl writes `t="n"`: both handled in `cashflow_xlsx`.
