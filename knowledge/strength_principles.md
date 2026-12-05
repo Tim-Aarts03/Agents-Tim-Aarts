@@ -16,8 +16,9 @@ and the Pelland preprints refused automated reading: check their numbers before 
 ## 2. Weekly sets (strong that more helps, moderate on exact numbers)
 - Muscle growth: about 10 sets per muscle group per week. [ACSM 2026](https://acsm.org/resistance-training-guidelines-update-2026/)
 - Short on time: at least 4 sets per muscle group per week. [Iversen 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772)
-- Returns diminish, much sooner for strength than for muscle growth. [Pelland, weekly (preprint)](https://sportrxiv.org/index.php/server/preprint/view/460) · [Pelland, per session (preprint)](https://sportrxiv.org/index.php/server/preprint/view/537)
-- A set counts 1 for the main muscle and 0.5 for a helping muscle (same preprints).
+- More weekly sets give more growth and strength, with diminishing returns, much sooner for strength. [Pelland 2026, 67 studies, 2058 people](https://pubmed.ncbi.nlm.nih.gov/41343037/) · [Pelland, per session (preprint)](https://sportrxiv.org/index.php/server/preprint/view/537)
+- Count sets per muscle group, not per exercise: 1 for the main muscle, 0.5 for a helping muscle (strongest fit of three counting methods). [Pelland 2026](https://pubmed.ncbi.nlm.nih.gov/41343037/)
+- How often a muscle is trained hardly matters for growth at equal weekly sets; for strength more frequency helps a little. [Pelland 2026](https://pubmed.ncbi.nlm.nih.gov/41343037/) · [Schoenfeld 2019, 25 studies](https://pubmed.ncbi.nlm.nih.gov/30558493/)
 
 ## 3. Weight and repetitions
 - Strength: heavy, around 80% of the maximum or more, 2–3 sets per exercise (strong). [Currier 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10579494/) · [ACSM 2026](https://acsm.org/resistance-training-guidelines-update-2026/)
@@ -45,6 +46,16 @@ and the Pelland preprints refused automated reading: check their numbers before 
 - **Rule:** full body days have one exercise per movement (one press, one row); similar exercises take turns (own choice, Tim).
 - **Rule:** full body days alternate: squat with leg curl, then deadlift with leg extension; never both heavy lifts on one day (own choice, approved by Tim; equal weekly sets give equal growth, see the first point).
 - Always include a leg press or squat pattern, a push and a pull. [Iversen 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772)
+
+## 6b. Choosing exercises: muscle groups, not exercises (researched 2026-12-05)
+Tim's correction: someone's list of exercises is a menu, not a to-do list. The week must train every muscle group enough, as efficiently as possible.
+- Compound (multi-joint) exercises train the arms as well as single-joint ones; adding arm exercises to presses and pulls gave no extra strength or size in trained men (moderate: small studies). [Gentil 2017, review of 23 studies](https://pubmed.ncbi.nlm.nih.gov/27677913/) · [de França 2015](https://pubmed.ncbi.nlm.nih.gov/26244600/)
+- Exceptions where a single-joint exercise adds something: hamstrings (leg curl for knee-flexion strength), the rectus femoris (leg extension), the lower back (moderate). [Gentil 2017](https://pubmed.ncbi.nlm.nih.gov/27677913/) · [Kinoshita 2026](https://pubmed.ncbi.nlm.nih.gov/41630124/)
+- A leg press grows the quads as much as a leg extension and also the glutes and adductors: time-efficient. [Kinoshita 2026](https://pubmed.ncbi.nlm.nih.gov/41630124/)
+- Keep exercises the same for a while: some planned variation helps, but changing exercises often, or adding exercises that do the same, can hold back progress (moderate, 8 studies). [Kassiano 2022](https://pubmed.ncbi.nlm.nih.gov/35438660/)
+- If arms are trained directly, overhead triceps work grew the triceps 1.4 times more than pushdowns. [Maeo 2023](https://pubmed.ncbi.nlm.nih.gov/35819335/)
+- Not used: two Barbalho studies on single-joint exercises (one retracted, one with an expression of concern).
+- No good research found on direct abdominal training next to compound lifts: abs stay an own choice (Tim).
 
 ## 7. Together with running
 - Cardio does not hold back maximal strength or muscle size; explosive strength suffers when both are in one session (strong). [Schumann 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8891239/)
