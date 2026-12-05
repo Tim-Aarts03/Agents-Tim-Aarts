@@ -4,7 +4,20 @@
     {
       "name": "loopcoach",
       "runtimeExecutable": ".venv/bin/python",
-      "runtimeArgs": ["-m", "tools.coach_site_serve"],
+      "runtimeArgs": [
+        "-m",
+        "tools.coach_site_serve"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "loopcoach-phone",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "tools.coach_site_serve",
+        "--phone"
+      ],
       "port": 8765
     }
   ]

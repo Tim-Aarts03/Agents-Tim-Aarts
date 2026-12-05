@@ -760,3 +760,6 @@ remember decisions and preferences across sessions.
 
 ### 2026-12-05 — Test link for a new visitor
 - `http://127.0.0.1:8765/nieuw` clears the test address and opens the site as a new visitor sees it. It refuses on localhost, where Tim's real data lives.
+
+### 2026-12-05 — Phone mode for the local coach site
+- Preview `loopcoach-phone` (`--phone`) serves the site to the home wifi for testing on a phone; switch back to `loopcoach` afterwards. Copying Tim's data (`/overzetten`) only works from this Mac itself, checked by the connecting address, not only the Host header.

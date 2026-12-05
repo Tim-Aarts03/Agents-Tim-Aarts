@@ -2,11 +2,13 @@
 
 Each browser keeps its own data. `/overzetten` copies the data saved from one
 browser on this Mac into the browser that opens it (local only, never published).
-`/nieuw` shows the site as a new visitor sees it: on the test address only, never on Tim's own.
+`/nieuw` shows the site as a new visitor sees it, on any address except Tim's own.
+`--phone` also serves the site to devices on the same wifi, for testing on a phone.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -36,7 +38,7 @@ location.replace("/#vandaag");
 </script></html>"""
 
 
-TEST_HOST = f"127.0.0.1:{PORT}"  # Tim's own data lives on localhost; this address is for testing
+OWN_HOST = f"localhost:{PORT}"  # Tim's real data lives in the browser under this address
 NEW_VISITOR = """<!doctype html><html lang="nl"><meta charset="utf-8"><title>Nieuwe bezoeker</title>
 <p>Je begint als nieuwe bezoeker.</p>
 <script>
@@ -61,14 +63,18 @@ class CoachHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path == "/nieuw":
             # Clearing data on localhost would wipe Tim's real trainings.
-            if self.headers.get("Host") != TEST_HOST:
+            if self.headers.get("Host") == OWN_HOST:
                 return self.send_error(404)
             return self.send_page(NEW_VISITOR)
         if self.path != "/overzetten":
             return super().do_GET()
-        if self.headers.get("Host") not in HOSTS or not TRANSFER.exists():
+        if not self.from_this_mac() or not TRANSFER.exists():
             return self.send_error(404)
         self.send_page(transfer_page(TRANSFER))
+
+    def from_this_mac(self) -> bool:
+        # In phone mode other devices can reach the server; Tim's data never leaves this Mac.
+        return self.client_address[0] == "127.0.0.1" and self.headers.get("Host") in HOSTS
 
     def send_page(self, html: str) -> None:
         body = html.encode()
@@ -81,7 +87,7 @@ class CoachHandler(SimpleHTTPRequestHandler):
     def do_POST(self) -> None:
         # Only the coach page itself may save data, not another website.
         size = int(self.headers.get("Content-Length") or 0)
-        own = self.headers.get("Host") in HOSTS and self.headers.get("Origin") == f"http://{self.headers.get('Host')}"
+        own = self.from_this_mac() and self.headers.get("Origin") == f"http://{self.headers.get('Host')}"
         if self.path != "/overzetten" or not own or not 0 < size <= MAX_BYTES:
             return self.send_error(403)
         try:
@@ -93,5 +99,23 @@ class CoachHandler(SimpleHTTPRequestHandler):
         self.end_headers()
 
 
+def wifi_address() -> str | None:
+    """This Mac's address on the home network, for the link to open on a phone."""
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.168.0.1", 9))  # picks the wifi route; nothing is sent
+            return s.getsockname()[0]
+        except OSError:
+            return None
+
+
 if __name__ == "__main__":
-    ThreadingHTTPServer(("127.0.0.1", PORT), partial(CoachHandler, directory=str(OUTPUT))).serve_forever()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--phone", action="store_true", help="also serve to devices on the same wifi")
+    phone = parser.parse_args().phone
+    if phone:
+        print(f"Open on your phone: http://{wifi_address()}:{PORT}/nieuw", flush=True)
+    server = ThreadingHTTPServer(("0.0.0.0" if phone else "127.0.0.1", PORT), partial(CoachHandler, directory=str(OUTPUT)))
+    server.serve_forever()
