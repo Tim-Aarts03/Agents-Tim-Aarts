@@ -485,6 +485,15 @@
         ],
         "createdAt": "2026-12-04T14:28:50.000Z",
         "reason": "Brand colour kalk #F3EFE8, prescribed for websites in knowledge/brand.md (approved by Tim, 2026-11-24)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "output/coach-site-publish/index.html"
+        ],
+        "createdAt": "2026-12-05T12:30:00.000Z",
+        "reason": "Publish copy of the coach site; brand colour kalk #F3EFE8 from knowledge/brand.md (approved by Tim, 2026-11-24)"
       }
     ]
   }
