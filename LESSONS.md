@@ -766,3 +766,10 @@ remember decisions and preferences across sessions.
 
 ### 2026-12-05 — Movement Coach online for testers
 - Approved by Tim: public repository `Tim-Aarts03/movement-coach` with only the built site, on GitHub Pages. Publish a new version only after Tim's OK (`.venv/bin/python -m tools.coach_site_publish`). The privacy page names GitHub as host.
+
+### 2026-12-05 — Rules for the monthly personal cashflow (agent planned)
+- Tim wants an agent that updates his own cashflow Excel each month from his ING statements (he used to do this by hand).
+- Leave out transfers to his own savings account.
+- Health insurance: premium out and reimbursement/allowance in cancel each other out, so leave both out. If they differ (usually €1–2), book only the difference as income or expense.
+- Salary from Bilboa goes in the month it is for ("Salary for October", paid 2 Nov → October row). Tim gives the 'Bezittingen' balances himself; Tim works with the copy in `knowledge/`, not the original.
+- Tim's workbook has 5 charts: openpyxl drops them on save, so `tools/cashflow_xlsx.py` patches the XML. Empty cells can carry a stray date style: take the number format from the row above.
