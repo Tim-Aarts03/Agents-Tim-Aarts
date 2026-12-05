@@ -143,7 +143,7 @@ test("marathon: taper, race day and a warning for a date that is too close", () 
   const state = runner({ km: 15, profile: { goal: "marathon", goalDate: e.addDays(TODAY, 10) } });
   assert.match(e.planSession(state, TODAY).why, /wedstrijd komt eraan/);
   assert.equal(e.planSession(state, e.addDays(TODAY, 10), TODAY).type, "race");
-  assert.match(e.goalAdvice(state, TODAY), /te dichtbij/);
+  assert.match(e.goalAdvice(state, TODAY), /latere datum/);
   state.profile.goalDate = e.addDays(TODAY, 300);
   assert.equal(e.goalAdvice(state, TODAY), null);
 });

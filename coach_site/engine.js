@@ -589,7 +589,8 @@ export function goalAdvice(state, today) {
   }
   return longest < 5
     ? "Je marathon is te dichtbij voor een veilige opbouw. Kies een latere datum."
-    : `Je marathon is te dichtbij voor een veilige opbouw: je langste duurloop wordt ongeveer ${Math.round(longest)} km. Kies liever een latere datum.`;
+    // The forecast assumes average sessions; good sessions build up faster, so say so.
+    : `Als je trainingen gemiddeld gaan, wordt je langste duurloop ongeveer ${Math.round(longest)} km. Gaat het goed, dan kan het meer worden. Wil je zeker genoeg opbouwen, kies dan een latere datum.`;
 }
 
 // ---------- progress ----------
