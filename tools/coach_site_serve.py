@@ -2,6 +2,7 @@
 
 Each browser keeps its own data. `/overzetten` copies the data saved from one
 browser on this Mac into the browser that opens it (local only, never published).
+`/nieuw` shows the site as a new visitor sees it: on the test address only, never on Tim's own.
 """
 
 from __future__ import annotations
@@ -35,6 +36,16 @@ location.replace("/#vandaag");
 </script></html>"""
 
 
+TEST_HOST = f"127.0.0.1:{PORT}"  # Tim's own data lives on localhost; this address is for testing
+NEW_VISITOR = """<!doctype html><html lang="nl"><meta charset="utf-8"><title>Nieuwe bezoeker</title>
+<p>Je begint als nieuwe bezoeker.</p>
+<script>
+localStorage.clear();
+sessionStorage.clear();
+location.replace("/");
+</script></html>"""
+
+
 def transfer_page(path: Path) -> str:
     # "<" is escaped so that text in the data can never end the script.
     data = json.dumps(json.loads(path.read_text(encoding="utf-8"))).replace("<", "\\u003c")
@@ -48,11 +59,19 @@ class CoachHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self) -> None:
+        if self.path == "/nieuw":
+            # Clearing data on localhost would wipe Tim's real trainings.
+            if self.headers.get("Host") != TEST_HOST:
+                return self.send_error(404)
+            return self.send_page(NEW_VISITOR)
         if self.path != "/overzetten":
             return super().do_GET()
         if self.headers.get("Host") not in HOSTS or not TRANSFER.exists():
             return self.send_error(404)
-        body = transfer_page(TRANSFER).encode()
+        self.send_page(transfer_page(TRANSFER))
+
+    def send_page(self, html: str) -> None:
+        body = html.encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))

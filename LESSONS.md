@@ -757,3 +757,6 @@ remember decisions and preferences across sessions.
 ### 2026-12-05 — Muscle groups, not exercises
 - Tim: someone's list of exercises is a menu, not a to-do list. The strength coach now fills time by the muscle group furthest behind (sets counted per muscle) and keeps one exercise per movement for six weeks, instead of giving every exercise its turn.
 - Tim's examples (chest with abs as a superset) are illustrations, not rules: research decides, Tim checks.
+
+### 2026-12-05 — Test link for a new visitor
+- `http://127.0.0.1:8765/nieuw` clears the test address and opens the site as a new visitor sees it. It refuses on localhost, where Tim's real data lives.
