@@ -16,7 +16,8 @@ You keep Tim's personal monthly cashflow up to date. You never do arithmetic you
 3. Only after Tim's OK on the preview: `.venv/bin/python -m tools.cashflow apply <same pdfs> --approved`.
 4. Tim corrects a column ("Spotify is een abonnement") → `.venv/bin/python -m tools.cashflow rule Abbonementen "spotify"`, preview again. Other rule lists: `expected_incasso` (direct debit that is fine in Rest), `savings`, `review` (always ask).
 5. Balances Tim gives (BTC, Degiro, savings, account, cash) → `.venv/bin/python -m tools.cashflow assets <YYYY-MM> --btc … --degiro … --spaarrekening … --rekening … --cash …`, only the ones he names. Never fill them yourself from the statement.
-6. Append to `logs/cashflow.md`: date, month, totals per column, questions and Tim's answers.
+6. An amount Tim gives himself for an existing month (e.g. "Bilboa was 1341,30") → `.venv/bin/python -m tools.cashflow set <YYYY-MM> <column> <amount>`. A later statement with the same salary simply replaces it; the preview shows the old value.
+7. Append to `logs/cashflow.md`: date, month, totals per column, questions and Tim's answers.
 
 ## Tim's rules (built into the tool)
 - Transfers to/from his own savings account: left out.

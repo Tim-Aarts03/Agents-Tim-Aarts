@@ -15,6 +15,7 @@ Usage:
     python -m tools.cashflow preview <pdf>... [--out output/cashflow/preview_2026-11.md]
     python -m tools.cashflow apply <pdf>... --approved
     python -m tools.cashflow rule <column> "<text to match>"
+    python -m tools.cashflow set 2026-11 Bilboa 1341.30   # an amount Tim gives himself
     python -m tools.cashflow assets 2026-11 --btc 142.47 --degiro 4621   # only when Tim gives them
 """
 
@@ -358,13 +359,23 @@ def main(argv: list[str] | None = None) -> int:
     ru = sub.add_parser("rule")
     ru.add_argument("column")
     ru.add_argument("needle")
+    st = sub.add_parser("set")
+    st.add_argument("month")
+    st.add_argument("column", choices=cx.INCOME_COLUMNS + cx.EXPENSE_COLUMNS)
+    st.add_argument("amount", type=float)
     asx = sub.add_parser("assets")
     asx.add_argument("month")
     for c in cx.ASSET_COLUMNS:
         asx.add_argument(f"--{c.lower()}", type=float)
     a = p.parse_args(argv)
     try:
-        if a.cmd == "assets":
+        if a.cmd == "set":
+            if a.month not in cx.month_rows(WORKBOOK):
+                raise ValueError(f"Month {a.month} is not in the workbook yet; process its statement first")
+            old = cx.current_values(WORKBOOK, a.month).get(a.column)
+            b = cx.write_month(WORKBOOK, a.month, [cx.CellWrite(a.column, value=a.amount)], BACKUP_DIR)
+            print(f"Backup: {b}\nWritten: {a.month} {a.column} = {a.amount} (was {old})")
+        elif a.cmd == "assets":
             values = {c: getattr(a, c.lower()) for c in cx.ASSET_COLUMNS if getattr(a, c.lower()) is not None}
             if not values:
                 raise ValueError("Give at least one of --btc --degiro --spaarrekening --rekening --cash")

@@ -258,6 +258,94 @@ def _force_recalc(files: dict[str, str]) -> None:
     files["xl/workbook.xml"] = wb
 
 
+_CELL_RE = re.compile(r'<c r="([A-Z]+\d+)"((?:\s[^>/]*)?)>(.*?)</c>', re.S)
+_STRUCT_RE = re.compile(r"(Tabel\d+)\[\[#This Row\],\[([^\]]+)\]\]")
+_RANGE_RE = re.compile(r"(?<![A-Za-z$])\$?([A-Z]{1,3})\$?(\d+):\$?([A-Z]{1,3})\$?(\d+)")
+_REF_RE = re.compile(r"(?<![A-Za-z$])\$?([A-Z]{1,3})\$?(\d+)(?![\d(])")
+_SAFE_RE = re.compile(r"^[\d.+\-*/(),\s]*$")
+
+
+def _fmt(v: float) -> str:
+    return str(int(v)) if float(v).is_integer() else repr(round(float(v), 10))
+
+
+def _evaluate(formula: str, row: int, values: dict[str, float], tables: dict[str, TableInfo]) -> float | None:
+    """Evaluate the simple formulas Tim uses (+ - * /, SUM, AVERAGE, cell refs, this-row table refs)."""
+    if "!" in formula:
+        return None
+
+    def struct(m: re.Match[str]) -> str:
+        t = tables.get(m.group(1))
+        if t is None or m.group(2) not in t.columns:
+            raise KeyError(m.group(0))
+        return f"{t.col_letter(m.group(2))}{row}"
+
+    try:
+        expr = _STRUCT_RE.sub(struct, formula)
+    except KeyError:
+        return None
+
+    def rng(m: re.Match[str]) -> str:
+        c1, r1, c2, r2 = col_to_idx(m.group(1)), int(m.group(2)), col_to_idx(m.group(3)), int(m.group(4))
+        refs = [f"{idx_to_col(c)}{r}" for r in range(r1, r2 + 1) for c in range(c1, c2 + 1)]
+        return ",".join(f"({values.get(x, 0.0):.12f})" for x in refs)
+
+    expr = _RANGE_RE.sub(rng, expr)
+    expr = _REF_RE.sub(lambda m: f"({values.get(m.group(1) + m.group(2), 0.0):.12f})", expr)
+    expr = expr.replace("AVERAGE(", "\x01(").replace("SUM(", "\x02(")
+    if not _SAFE_RE.match(expr.replace("\x01", "").replace("\x02", "")):
+        return None
+
+    def avg(*a: float) -> float:
+        return sum(a) / len(a)
+
+    def total(*a: float) -> float:
+        return sum(a)
+
+    try:
+        return float(eval(expr.replace("\x01", "_avg").replace("\x02", "_sum"),  # noqa: S307 (checked above)
+                          {"__builtins__": {}}, {"_avg": avg, "_sum": total}))
+    except (SyntaxError, ZeroDivisionError, TypeError, NameError):
+        return None
+
+
+def recalc(sheet: str, tables: dict[str, TableInfo]) -> str:
+    """Store fresh results with every formula, so viewers that do not calculate (Quick Look,
+    Protected View) still show the numbers; Excel recalculates anyway on load."""
+    values: dict[str, float] = {}
+    formulas: dict[str, str] = {}
+    for m in _CELL_RE.finditer(sheet):
+        ref, attrs, body = m.groups()
+        f = re.search(r"<f>(.*?)</f>", body, re.S)
+        if f:
+            formulas[ref] = f.group(1)
+        v = re.search(r"<v>([^<]*)</v>", body)
+        if v and 't="' not in attrs:
+            try:
+                values[ref] = float(v.group(1))
+            except ValueError:
+                pass
+    for _ in range(20):  # dependencies are shallow; repeat until nothing changes
+        changed = False
+        for ref, f in formulas.items():
+            r = split_ref(ref)[1]
+            res = _evaluate(f, r, values, tables)
+            if res is not None and (ref not in values or abs(values[ref] - res) > 1e-9):
+                values[ref] = res
+                changed = True
+        if not changed:
+            break
+
+    def put(m: re.Match[str]) -> str:
+        ref, attrs, body = m.groups()
+        if ref not in formulas or ref not in values or 't="' in attrs:
+            return m.group(0)
+        f = re.search(r"<f>.*?</f>", body, re.S).group(0)
+        return f'<c r="{ref}"{attrs}>{f}<v>{_fmt(values[ref])}</v></c>'
+
+    return _CELL_RE.sub(put, sheet)
+
+
 def _save(path: Path, names: list[str], files: dict[str, str], binary: dict[str, bytes], backup_dir: Path) -> Path:
     removed: set[str] = set()
     _drop_calc_chain(files, removed)
@@ -305,7 +393,7 @@ def write_assets(path: Path, month: str, values: dict[str, float], backup_dir: P
         if f:
             sheet = set_cell(sheet, f"{total}{row}", formula=f,
                              style=_cell_style(sheet, f"{total}{row - 1}"))
-    files[sheet_path] = sheet
+    files[sheet_path] = recalc(sheet, tables)
     return _save(path, names, files, binary, backup_dir)
 
 
@@ -362,5 +450,5 @@ def write_month(path: Path, month: str, writes: list[CellWrite], backup_dir: Pat
             raise WorkbookError(f"Unknown column {w.column}")
         sheet = set_cell(sheet, ref, value=w.value, formula=w.formula)
 
-    files[sheet_path] = sheet
+    files[sheet_path] = recalc(sheet, tables)
     return _save(path, names, files, binary, backup_dir)

@@ -773,3 +773,4 @@ remember decisions and preferences across sessions.
 - Health insurance: premium out and reimbursement/allowance in cancel each other out, so leave both out. If they differ (usually €1–2), book only the difference as income or expense.
 - Salary from Bilboa goes in the month it is for ("Salary for October", paid 2 Nov → October row). Tim gives the 'Bezittingen' balances himself; Tim works with the copy in `knowledge/`, not the original.
 - Tim's workbook has 5 charts: openpyxl drops them on save, so `tools/cashflow_xlsx.py` patches the XML. Empty cells can carry a stray date style: take the number format from the row above.
+- Tim saw empty expense cells after the first cashflow write: formulas without a stored result show blank in viewers that do not calculate. The tool now stores every formula's result itself (checked: 107/107 equal to Excel's own values). Check a workbook write with `load_workbook(data_only=True)`, not only the formulas.

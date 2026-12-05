@@ -238,3 +238,26 @@ def test_write_assets_fills_existing_row_and_copies_total(tmp_path):
     assert ws["V4"].value == "=Tabel6[[#This Row],[BTC]]+Tabel6[[#This Row],[Cash]]"
     with pytest.raises(cx.WorkbookError):
         cx.write_assets(xlsx, "2026-12", {"BTC": 1}, tmp_path / "bak")
+
+
+def test_written_formulas_carry_their_results(tmp_path):
+    # Viewers that do not calculate show an empty cell for a formula without a stored result.
+    xlsx = tmp_path / "cash.xlsx"
+    make_workbook(xlsx)
+    cx.write_month(xlsx, "2026-11", [cx.CellWrite("Rest", formula="-3.5-10"), cx.CellWrite("Bilboa", value=100),
+                                     cx.CellWrite("Invest", value=-300)], tmp_path / "bak")
+    ws = load_workbook(xlsx, data_only=True)["Cashflow"]
+    assert ws["L5"].value == -13.5
+    assert ws["M5"].value == -313.5          # Rest + Invest
+    assert ws["G5"].value == 100             # Bilboa + overig
+    assert ws["N5"].value == -213.5          # income total + expense total
+    assert ws["C3"].value == 152             # =76*2 in an untouched row
+
+
+@pytest.mark.parametrize("formula,expected", [
+    ("SUM(A1:B1)", 3.0), ("AVERAGE(A1,B1)", 1.5), ("A1/0", None), ("Other!A1", None),
+    ("Tabel9[[#This Row],[X]]", None), ("-4-16.12-27.99", -48.11), ("SUM(-1 - 2)", -3.0),
+])
+def test_evaluate(formula, expected):
+    got = cx._evaluate(formula, 1, {"A1": 1.0, "B1": 2.0}, {})
+    assert got == expected or (expected is not None and abs(got - expected) < 1e-9)
