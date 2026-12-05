@@ -1,4 +1,4 @@
-"""Build the coach website (running and strength) (static files) and its downloadable Claude package.
+"""Build the coach website (running and strength) as static files.
 
 Source: `coach_site/`. Result: `output/coach-site/`, ready to preview or host.
 Nothing personal is included: visitors' data only exists in their own browser.
@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import re
 import shutil
-import zipfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -20,18 +19,6 @@ SITE_FILES = [
     "index.html", "style.css", "app.js", "engine.js", "strava.js", "state.js",
     "strength.js", "exercises.js", "strength-view.js", "ui.js", "privacy-view.js", "opening.js", "counter.js", "sw.js", "icon.svg", "manifest.webmanifest",
 ]
-SKILL = "hardloopcoach"  # must equal the skill name in SKILL.md, or Claude rejects the upload
-SKILL_FILES = {
-    "SKILL.md": "package/SKILL.md",
-    "references/principles.md": "package/principles.md",
-    "scripts/coach.mjs": "package/coach.mjs",
-    "scripts/engine.js": "engine.js",
-    "scripts/state.js": "state.js",
-    "scripts/strength.js": "strength.js",
-    "scripts/exercises.js": "exercises.js",
-    "scripts/strava.js": "strava.js",
-    "scripts/package.json": "package.json",
-}
 
 
 def build_icon(path: Path, size: int = 512) -> None:
@@ -53,12 +40,6 @@ def build_icon(path: Path, size: int = 512) -> None:
     for cx in (46, 74):
         draw.ellipse([(cx - 27) * scale, 33 * scale, (cx + 27) * scale, 87 * scale], outline=chalk, width=round(4 * scale))
     image.resize((size, size), Image.Resampling.LANCZOS).save(path)
-
-
-def build_package(path: Path, source: Path = SOURCE) -> None:
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
-        for target, origin in SKILL_FILES.items():
-            archive.write(source / origin, f"{SKILL}/{target}")
 
 
 def add_counter(html: str, code: str) -> str:
@@ -103,7 +84,6 @@ def build(
     index = output / "index.html"
     index.write_text(add_contact(add_counter(index.read_text(), counter_code), contact))
     build_icon(output / "icon.png")
-    build_package(output / f"{SKILL}.zip", source)
     return output
 
 

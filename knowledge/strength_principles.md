@@ -41,6 +41,7 @@ and the Pelland preprints refused automated reading: check their numbers before 
 - Rest longer than 60 s; little extra growth beyond 90 s (moderate). [Singer 2024](https://pubmed.ncbi.nlm.nih.gov/39205815/) For heavy strength sets: 2–3 minutes (own choice, common practice).
 - Little time: pair exercises for opposite muscles; similar results in less time, but it feels harder (moderate). Used up to 45 minutes (30 for strength). [Zhang 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12011898/)
 - **Rule:** time per exercise = sets, rest and 3 minutes to walk over, set up and warm up (own estimate; Tim does about 6 exercises in 45–60 minutes with supersets). An hour holds about 5 exercises.
+- **Rule (Tim, trainer's experience, not research):** a full body day trains quads, hamstrings, chest and back. Leg curl days get two pulls (horizontal and vertical), so the back gets a bit more than the chest. Deadlift and RDL days get one pull, alternating, because the deadlift already loads the forearms. Supersets are not planned; the session only suggests one pair to save time.
 - **Rule:** full body days have one exercise per movement (one press, one row); similar exercises take turns (own choice, Tim).
 - **Rule:** full body days alternate: squat with leg curl, then deadlift with leg extension; never both heavy lifts on one day (own choice, approved by Tim; equal weekly sets give equal growth, see the first point).
 - Always include a leg press or squat pattern, a push and a pull. [Iversen 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772)

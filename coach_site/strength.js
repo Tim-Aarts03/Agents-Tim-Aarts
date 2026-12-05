@@ -4,6 +4,9 @@
 import { addDays, daysBetween, formatKm, habitProfile, painActive, weekday, weekRoles } from "./engine.js";
 import { exercise } from "./exercises.js";
 
+// Hinges with a heavy weight in the hands; good mornings and pull-throughs spare the grip.
+const GRIP = ["deadlift", "sumodeadlift", "trapbar", "stiffdeadlift", "rdl", "dbrdl", "singlerdl"];
+const PULLS = ["hpull", "vpull"];
 const LEGS = ["squat", "hinge", "glute", "legcurl", "legextension", "adductor", "calf"];
 const BIG = ["squat", "hinge", "glute", "hpush", "vpush", "hpull", "vpull"];
 const REGIONS = { hpush: "push", fly: "push", vpush: "push", hpull: "pull", vpull: "pull", traps: "pull" };
@@ -17,12 +20,17 @@ const DEFAULTS = {
 const TEMPLATES = {
   full: {
     title: "Hele lichaam",
-    core: 4,
+    // Fixed: quads, hamstrings, chest and back. Deadlift days keep one place free for the exercise that waited longest.
+    core: [5, 4, 5, 4],
     // One heavy leg exercise per day, with a lighter one for the other side of the leg.
     fits: (x) => !["squat", "hinge", "legcurl", "legextension"].includes(x.pattern),
+    // Leg curl days train both pulls, so the back gets a bit more work than the chest.
+    // Deadlift days have one pull, alternating: a deadlift already asks a lot of the forearms.
     versions: [
-      ["squat", "hpush", "hpull", "legcurl", "vpush", "vpull", "core", "biceps", "triceps", "calf"],
-      ["hinge", "vpull", "hpush", "legextension", "hpull", "vpush", "core", "lateral", "calf", "triceps"],
+      ["squat", "hpush", "hpull", "legcurl", "vpull", "core", "vpush", "biceps", "triceps", "calf"],
+      ["hinge", "hpush", "hpull", "legextension", "core", "vpush", "lateral", "calf", "triceps"],
+      ["squat", "hpush", "vpull", "legcurl", "hpull", "core", "vpush", "triceps", "biceps", "calf"],
+      ["hinge", "hpush", "vpull", "legextension", "core", "vpush", "lateral", "calf", "triceps"],
     ],
   },
   upper: {
@@ -213,6 +221,8 @@ export function planLift(state, date, today = date) {
 
   function add(x) {
     if (!x || items.length >= most) return;
+    // Tim's rule as a trainer: after a deadlift, one pull is enough for the forearms.
+    if (PULLS.includes(x.pattern) && items.some((i) => GRIP.includes(i.id)) && items.some((i) => PULLS.includes(exercise(i.id).pattern))) return;
     const s = scheme(strength.goal, x, novice);
     const light = tired || (day.lightLegs && isLeg(x));
     const item = { id: x.id, name: x.name, ...s, ...nextTarget(state, x, s, date) };
@@ -237,8 +247,8 @@ export function planLift(state, date, today = date) {
     items.push(item);
   }
 
-  const patterns = template.versions[version % 2];
-  const { core } = template;
+  const patterns = template.versions[version % template.versions.length];
+  const core = [template.core].flat()[version % template.versions.length] ?? template.core;
   for (const pattern of patterns.slice(0, core)) add(pick(pattern));
 
   // Time left: first the own exercises that waited longest, spread over the muscles.
@@ -251,7 +261,7 @@ export function planLift(state, date, today = date) {
   let waiting = own.filter((x) => template.fits(x) && !(day.lightLegs && isLeg(x)));
   for (;;) {
     const [next] = waiting
-      .filter((x) => allowed(x) && balanced(x) && items.filter((i) => exercise(i.id).pattern === x.pattern).length < perPattern)
+      .filter((x) => allowed(x) && balanced(x) && items.filter((i) => exercise(i.id).pattern === x.pattern).length < (x.pattern === "core" ? 1 : perPattern))
       .sort((x, y) => longestAgo(x, y) || sameRegion(x) - sameRegion(y));
     if (!next) break;
     add(next);
@@ -261,6 +271,9 @@ export function planLift(state, date, today = date) {
   // Big lifts first: the exercise done first gains most strength.
   const small = (i) => Number(!BIG.includes(exercise(i.id).pattern));
   items.sort((i, j) => small(i) - small(j));
+  const push = items.find((i) => ["hpush", "vpush"].includes(exercise(i.id).pattern));
+  const pull = items.find((i) => PULLS.includes(exercise(i.id).pattern));
+  if (!paired && push && pull) notes.push(`Wil je tijd winnen? Doe ${push.name} en ${pull.name} om en om: een set van de een, dan meteen een set van de ander.`);
 
   let why;
   if (factor < 1) why = `Welkom terug. Je trainde ${gap} dagen niet, dus je begint lichter. Je kracht komt snel terug.`;

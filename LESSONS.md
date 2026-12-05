@@ -748,3 +748,8 @@ remember decisions and preferences across sessions.
 - Tim tested as a new user: 7 exercises in 60 minutes cannot be done. The time estimate counted 1 minute per exercise for walking, setting up and warm-up sets; now 3. An hour holds about 5 exercises (6 for runners with 2 sets).
 - He gave his own session as an example only, not as a rule: supersets stay limited to short sessions until he decides.
 - At most one exercise per 10 minutes (own estimate). A commit went out with a failing test because the commands were chained with `;`: commit only with `&&` after pytest.
+
+### 2026-12-05 — Tim's full body rules and focus on the two coaches
+- Deadlift days: one pull (forearms); leg curl days: two pulls. Supersets only as a suggestion, never planned. One core exercise per session.
+- Returning visitors see the opening too. The Claude package is archived as a concept: the focus is the running and strength coach. No contact address on the privacy page while it is a concept.
+- A new browser pane started with empty storage on localhost: Tim's copied data was gone there, so check with his real data in his own Chrome.

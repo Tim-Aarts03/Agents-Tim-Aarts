@@ -1,5 +1,5 @@
 // Running coach rules: pure functions, no AI, no network, no storage.
-// Shared by the website and by the downloadable Claude package.
+// Shared by the website and its tests.
 // Sources for the numbers: knowledge/running_principles.md
 
 const DAY_MS = 86_400_000;

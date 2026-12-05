@@ -14,7 +14,6 @@ export function privacyView() {
       <ul>
         <li>De partij waar deze site staat, ontvangt bij elk bezoek technische gegevens, zoals je IP-adres. Dat is nodig om de site te tonen.</li>
         ${meta("counter") ? "<li>We tellen bezoeken met GoatCounter, zonder cookies. We zien welke schermen worden geopend en via welke site je komt. GoatCounter ontvangt daarbij technische gegevens, zoals je IP-adres.</li>" : ""}
-        <li>Gebruik je het Claude-pakket? Dan gaat wat je in Claude zet naar Anthropic, het bedrijf achter Claude.</li>
       </ul>
       <p>We plaatsen geen cookies en verkopen geen gegevens.</p></section>
     <section class="stack"><h2>Je gegevens wissen</h2>

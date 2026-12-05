@@ -81,18 +81,6 @@ const stravaHelp = `<details>
   </ol>
 </details>`;
 
-const claudePackage = `
-  <p>Met dit pakket wordt Claude je loopcoach. Je kunt dan ook gewoon vertellen hoe het ging. Een gratis account is genoeg.</p>
-  <a class="button" href="hardloopcoach.zip" download>Download het Claude-pakket</a>
-  <details><summary>Zo zet je het in Claude</summary>
-    <ol>
-      <li>Open claude.ai en zet bij Instellingen, Mogelijkheden het uitvoeren van code en maken van bestanden aan.</li>
-      <li>Ga naar Aanpassen, Vaardigheden (Customize, Skills).</li>
-      <li>Kies het plusje, maak een vaardigheid en upload de zip. Pak hem niet uit.</li>
-      <li>Typ in een nieuw gesprek: "Wat is mijn training vandaag?"</li>
-    </ol>
-    <p class="hint">Gegevens die je in Claude zet, gaan naar Anthropic, het bedrijf achter Claude.</p>
-  </details>`;
 
 // ---------- welcome ----------
 
@@ -134,7 +122,6 @@ function choiceView() {
   <section class="split"><h2>Je gegevens blijven van jou</h2>
     <p>Alles staat op je eigen telefoon of computer. Wij kunnen je trainingen, hartslag en pijntjes niet zien.</p>
   </section>
-  <section class="split"><h2>Loop je hard en heb je Claude?</h2><div>${claudePackage}</div></section>
   <section class="split"><h2>Was je hier al?</h2><div>
     <p>Zet je schema terug met het back-upbestand dat je eerder hebt bewaard.</p>
     ${restoreField()}</div>
@@ -271,9 +258,7 @@ function settingsView() {
       <p>Kies een nieuwe export om loopjes toe te voegen die je hier niet hebt ingevuld.</p>
       <div class="field"><label for="strava">Je Strava-export</label><input type="file" id="strava" accept=".zip,.csv"><p class="hint" id="strava-result" role="status"></p></div>
       ${stravaHelp}
-    </section>
-    <section class="card"><h2>Gebruik je coach in Claude</h2>${claudePackage}
-      <p class="hint">Geef Claude je back-up, dan gaat hij verder waar je hier was.</p></section>`}
+    </section>`}
     <section><button class="link" data-action="delete">Wis al mijn gegevens van dit apparaat</button></section>
   </div>`;
 }
@@ -410,6 +395,8 @@ const views = {
 function render(focus = false) {
   let name = location.hash.slice(1);
   if (!state && !["kies", "start", "krachtstart", "privacy"].includes(name)) name = "welkom";
+  // Returning visitors also start at the opening, with a button to their training.
+  if (state && !name) name = "welkom";
   if (state && (!views[name] || (name === "start" && runs()) || (name === "krachtstart" && lifts()))) name = "vandaag";
   const tabs = runs() && lifts() && !["privacy", "welkom", "kies"].includes(name) ? `<div class="tabs" role="group" aria-label="Kies je sport">${chips("sport", [["running", "Hardlopen"], ["strength", "Kracht"]], strengthShown() ? "strength" : "running")}</div>` : "";
   main.innerHTML = tabs + views[name]();

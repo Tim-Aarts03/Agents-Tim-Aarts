@@ -93,6 +93,23 @@ test("an hour holds a realistic number of exercises", () => {
   }
 });
 
+test("after a deadlift one pull is enough, a leg curl day has two", () => {
+  const ids = ["squat", "deadlift", "legcurl", "legextension", "dbbench", "machinerow", "pullup", "crunch"];
+  const state = member({ days: [2, 4, 6], minutes: 90, exercises: ids.map((id) => ({ id, weight: 40, reps: 10 })) });
+  train(state, TODAY, 21);
+  for (const l of state.lifts) {
+    const patterns = l.items.map((i) => exercise(i.id).pattern);
+    const pulls = patterns.filter((p) => ["hpull", "vpull"].includes(p)).length;
+    assert.equal(pulls, patterns.includes("hinge") ? 1 : 2, patterns.join());
+  }
+});
+
+test("a session without pairs suggests one pair to save time", () => {
+  const session = s.planLift(member({ minutes: 60 }), TODAY);
+  assert.ok(!session.paired && session.notes.some((n) => n.includes("om en om")));
+  assert.ok(!s.planLift(member({ minutes: 30 }), TODAY).notes.some((n) => n.includes("om en om")));
+});
+
 test("no heavy legs the day before the hard or long run", () => {
   const state = member({ days: [2, 4, 6], runDays: [1, 3, 5, 7] });
   assert.ok(s.planLift(state, "2026-12-08").items.every((i) => !s.isLeg(exercise(i.id))));
@@ -147,9 +164,13 @@ test("the plan is built from someone's own exercises, and each one gets its turn
   for (const goal of Object.keys(s.GOALS)) {
     for (const days of [[1, 3, 5], [1, 2, 4, 5]]) {
       const state = member({ goal, days, exercises: ids.map((id) => ({ id, weight: exercise(id).body ? 0 : 40, reps: 10 })) });
-      train(state, TODAY, 28);
+      // 21 exercises in three hours a week: the free places on deadlift days need two months to give each its turn.
+      train(state, TODAY, days.length === 3 ? 56 : 28);
       const done = new Set(state.lifts.flatMap((l) => l.items.map((i) => i.id)));
-      assert.deepEqual(ids.filter((id) => !done.has(id)), [], `${goal} ${days}`);
+      // Heavy strength work fills an hour with the main lifts: the extras wait for a fourth day or more time.
+      const main = (id) => ["squat", "hinge", "hpush", "hpull", "vpull", "legcurl"].includes(exercise(id).pattern);
+      const needed = goal === "strength" && days.length === 3 ? ids.filter(main) : ids;
+      assert.deepEqual(needed.filter((id) => !done.has(id)), [], `${goal} ${days}`);
       assert.deepEqual([...done].filter((id) => !ids.includes(id)), [], `${goal} ${days}`);
     }
   }
