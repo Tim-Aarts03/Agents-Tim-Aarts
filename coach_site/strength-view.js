@@ -78,7 +78,7 @@ function fields(state) {
     <p class="hint">Twee keer per week is genoeg om sterker te worden.</p></fieldset>
   <fieldset><legend>Hoeveel tijd heb je per keer?</legend>${chips("minutes", [30, 45, 60, 75, 90].map((m) => [m, `${m} min`]), s.minutes)}</fieldset>
   <fieldset><legend>Welke oefeningen doe je nu?</legend>
-    <p class="hint">Vink alles aan wat je doet. Je schema wordt opgebouwd uit deze oefeningen. Begin je net? Sla dit over, dan kiest de coach.</p>
+    <p class="hint">Vink alles aan wat je doet. De coach kiest hieruit per training de oefeningen die je spieren het best trainen, en houdt ze zes weken vast. Begin je net? Sla dit over, dan kiest de coach.</p>
     <div class="field"><label for="find">Zoek op naam of spiergroep</label><input type="search" id="find" placeholder="leg press" autocomplete="off"></div>
     <p id="chosen" role="status">${chosen(s.exercises.length)}</p>
     ${Object.entries(GROUPS).map(([name, patterns]) => {

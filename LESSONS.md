@@ -753,3 +753,7 @@ remember decisions and preferences across sessions.
 - Deadlift days: one pull (forearms); leg curl days: two pulls. Supersets only as a suggestion, never planned. One core exercise per session.
 - Returning visitors see the opening too. The Claude package is archived as a concept: the focus is the running and strength coach. No contact address on the privacy page while it is a concept.
 - A new browser pane started with empty storage on localhost: Tim's copied data was gone there, so check with his real data in his own Chrome.
+
+### 2026-12-05 — Muscle groups, not exercises
+- Tim: someone's list of exercises is a menu, not a to-do list. The strength coach now fills time by the muscle group furthest behind (sets counted per muscle) and keeps one exercise per movement for six weeks, instead of giving every exercise its turn.
+- Tim's examples (chest with abs as a superset) are illustrations, not rules: research decides, Tim checks.

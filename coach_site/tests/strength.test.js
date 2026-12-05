@@ -158,22 +158,32 @@ test("a new exercise without a weight can be ticked off and is asked again", () 
   assert.equal(s.liftProgress(state, TODAY).rows.length, 1);
 });
 
-test("the plan is built from someone's own exercises, and each one gets its turn", () => {
+test("a long list is a menu: the week trains the muscle groups, not every exercise", () => {
   const ids = ["squat", "legpress", "legextension", "deadlift", "legcurl", "hipthrust", "calf", "bench", "inclinedb", "cablefly", "ohp", "lateral",
     "facepull", "barbellrow", "pulldown", "pullup", "curl", "hammercurl", "pushdown", "plank", "legraise"];
   for (const goal of Object.keys(s.GOALS)) {
     for (const days of [[1, 3, 5], [1, 2, 4, 5]]) {
       const state = member({ goal, days, exercises: ids.map((id) => ({ id, weight: exercise(id).body ? 0 : 40, reps: 10 })) });
-      // 21 exercises in three hours a week: the free places on deadlift days need two months to give each its turn.
-      train(state, TODAY, days.length === 3 ? 56 : 28);
-      const done = new Set(state.lifts.flatMap((l) => l.items.map((i) => i.id)));
-      // Heavy strength work fills an hour with the main lifts: the extras wait for a fourth day or more time.
-      const main = (id) => ["squat", "hinge", "hpush", "hpull", "vpull", "legcurl"].includes(exercise(id).pattern);
-      const needed = goal === "strength" && days.length === 3 ? ids.filter(main) : ids;
-      assert.deepEqual(needed.filter((id) => !done.has(id)), [], `${goal} ${days}`);
-      assert.deepEqual([...done].filter((id) => !ids.includes(id)), [], `${goal} ${days}`);
+      train(state, TODAY, 28);
+      const used = state.lifts.flatMap((l) => l.items.map((i) => i.id));
+      // Only own exercises, and every big muscle group gets work each week.
+      assert.deepEqual(used.filter((id) => !ids.includes(id)), [], `${goal} ${days}`);
+      const sets = s.weeklySets(state, addDays(TODAY, 28));
+      for (const m of ["benen voor", "benen achter", "billen", "borst", "rug"]) assert.ok(sets[m] >= 4, `${goal} ${days} ${m}: ${sets[m]}`);
+      // Compound lifts lead: most exercises in the plan train several muscles at once.
+      const compound = used.filter((id) => ["squat", "hinge", "glute", "hpush", "vpush", "hpull", "vpull"].includes(exercise(id).pattern));
+      assert.ok(compound.length / used.length >= 0.55, `${goal} ${days}: ${compound.length} of ${used.length}`);
     }
   }
+});
+
+test("each movement keeps its exercise for a block of six weeks, then switches", () => {
+  const ids = ["squat", "legpress", "deadlift", "legcurl", "legextension", "bench", "inclinedb", "barbellrow", "pullup"];
+  const state = member({ days: [1, 3, 5], exercises: ids.map((id) => ({ id, weight: 40, reps: 10 })) });
+  train(state, TODAY, 84);
+  const squats = (from, to) => new Set(state.lifts.filter((l) => l.day >= from && l.day < to).flatMap((l) => l.items.map((i) => i.id)).filter((id) => exercise(id).pattern === "squat"));
+  assert.equal(squats(TODAY, addDays(TODAY, 42)).size, 1);
+  assert.notDeepEqual([...squats(TODAY, addDays(TODAY, 42))], [...squats(addDays(TODAY, 42), addDays(TODAY, 84))]);
 });
 
 test("squat and deadlift never share a full body day, and both come back every week", () => {
@@ -197,7 +207,9 @@ test("a full body day is never mostly legs", () => {
     assert.equal(new Set(patterns).size, patterns.length, `${lift.day}: two exercises for one movement`);
     assert.ok(!(patterns.includes("squat") && patterns.includes("legextension")), lift.day);
   }
-  assert.deepEqual(ids.filter((id) => !s.lastResult(state, id)), []);
+  // Every movement is trained; a second exercise for the same movement may wait for the next block.
+  const trained = new Set(state.lifts.flatMap((l) => l.items.map((i) => exercise(i.id).pattern)));
+  assert.deepEqual(ids.map((id) => exercise(id).pattern).filter((p) => !trained.has(p)), []);
 });
 
 test("bodyweight exercises keep the repetitions someone already does", () => {

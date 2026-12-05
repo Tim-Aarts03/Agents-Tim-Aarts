@@ -35,8 +35,8 @@ const TEMPLATES = {
   },
   upper: {
     title: "Bovenlichaam",
-    // Three fixed movements; the rest of the hour is for the exercises that waited longest.
-    core: 3,
+    // Press and pull in both directions; the rest of the hour goes to the group furthest behind.
+    core: 4,
     fits: (x) => !isLeg(x),
     versions: [
       ["hpush", "hpull", "vpush", "vpull", "hpush", "biceps", "triceps", "lateral", "core"],
@@ -57,6 +57,12 @@ const TEMPLATES = {
 export const GOALS = { strength: "Sterker worden", muscle: "Spiergroei", running: "Sterker voor hardlopen", fit: "Fit blijven" };
 
 const NOVICE_SESSIONS = 8;
+const BLOCK_DAYS = 42;
+// About 10 weekly sets per muscle group for growth (ACSM 2026); used to see which group is furthest behind.
+const WEEKLY_SETS = 10;
+// Abs count with the big groups: Tim, as a trainer, puts them in every full body session.
+const MAIN_GROUPS = ["benen voor", "benen achter", "billen", "borst", "rug", "schouders", "buik"];
+const SMALL_GROUPS = ["biceps", "triceps", "kuiten", "binnenbenen", "onderarmen", "onderrug"];
 const isNovice = (state) => !state.strength.exercises.length && state.lifts.length < NOVICE_SESSIONS;
 
 /** Sets, repetitions, reserve and rest for one exercise under one goal. */
@@ -210,14 +216,17 @@ export function planLift(state, date, today = date) {
   let used = 5; // warm-up
   const items = [];
 
-  const lastDone = {};
-  for (const l of done) for (const i of l.items) if (!(lastDone[i.id] > l.day)) lastDone[i.id] = l.day;
-  const longestAgo = (x, y) => (lastDone[x.id] ?? "").localeCompare(lastDone[y.id] ?? "");
   const allowed = (x) => !items.some((i) => i.id === x.id) && !x.main.some((m) => soreMuscles.includes(m)) && !(legPain && isLeg(x));
   const own = strength.exercises.map((e) => exercise(e.id));
-  // Someone's own exercises take turns; the coach only adds one for a movement they do not train.
-  const pick = (pattern) => own.filter((x) => x.pattern === pattern && allowed(x)).sort(longestAgo)[0]
-    ?? DEFAULTS[pattern].map(exercise).find(allowed);
+  // Changing exercises often holds back progress: each movement keeps one exercise for a block of six weeks.
+  // With two options, the two kinds of day split them; the next block swaps them. The coach only adds
+  // an exercise for a movement someone does not train.
+  const block = Math.floor(Math.max(0, daysBetween(strength.startedOn, date)) / BLOCK_DAYS);
+  const pick = (pattern) => {
+    const mine = own.filter((x) => x.pattern === pattern);
+    const start = mine.length ? (block + version) % mine.length : 0;
+    return [...mine.slice(start), ...mine.slice(0, start)].find(allowed) ?? DEFAULTS[pattern]?.map(exercise).find(allowed);
+  };
 
   function add(x) {
     if (!x || items.length >= most) return;
@@ -251,23 +260,29 @@ export function planLift(state, date, today = date) {
   const core = [template.core].flat()[version % template.versions.length] ?? template.core;
   for (const pattern of patterns.slice(0, core)) add(pick(pattern));
 
-  // Time left: first the own exercises that waited longest, spread over the muscles.
+  // Time left goes to the muscle group that is furthest behind this week: sets count per muscle, not per exercise.
+  const lastWeek = done.filter((l) => l.day > addDays(date, -7)).flatMap((l) => l.items);
+  const gain = (x, groups, week) => [...x.main.map((m) => [m, 1]), ...x.help.map((m) => [m, 0.5])]
+    .filter(([m]) => groups.includes(m)).reduce((sum, [m, w]) => sum + w * Math.max(0, WEEKLY_SETS - (week[m] ?? 0)), 0);
   const region = (x) => (isLeg(x) ? "legs" : REGIONS[x.pattern] ?? x.pattern);
   const sameRegion = (x) => items.filter((i) => region(exercise(i.id)) === region(x)).length;
   // A full body day has at most three leg exercises, or half of a long session.
   const balanced = (x) => day.type !== "full" || !isLeg(x) || sameRegion(x) + 1 <= Math.max(3, (items.length + 1) / 2);
   // Full body: one exercise per movement; a second press or row waits for the next session.
   const perPattern = day.type === "full" ? 1 : 2;
-  let waiting = own.filter((x) => template.fits(x) && !(day.lightLegs && isLeg(x)));
-  for (;;) {
-    const [next] = waiting
-      .filter((x) => allowed(x) && balanced(x) && items.filter((i) => exercise(i.id).pattern === x.pattern).length < (x.pattern === "core" ? 1 : perPattern))
-      .sort((x, y) => longestAgo(x, y) || sameRegion(x) - sameRegion(y));
+  // One core exercise, and one squat and one hinge: a second heavy leg lift adds fatigue more than growth (own choice).
+  const room = (x) => items.filter((i) => exercise(i.id).pattern === x.pattern).length < (["core", "squat", "hinge"].includes(x.pattern) ? 1 : perPattern);
+  const options = [...new Set([...patterns.slice(core), ...own.filter((x) => template.fits(x) && !(day.lightLegs && isLeg(x))).map((x) => x.pattern)])];
+  for (const tried = new Set(); ;) {
+    const week = setsPerMuscle([...lastWeek, ...items]);
+    const [next] = options.map(pick).filter((x) => x && !tried.has(x.id) && balanced(x) && room(x))
+      // The big muscle groups first, then arms and calves; ties go to the exercise that trains most.
+      .sort((x, y) => gain(y, MAIN_GROUPS, week) - gain(x, MAIN_GROUPS, week) || gain(y, SMALL_GROUPS, week) - gain(x, SMALL_GROUPS, week)
+        || BIG.includes(y.pattern) - BIG.includes(x.pattern));
     if (!next) break;
+    tried.add(next.id);
     add(next);
-    waiting = waiting.filter((x) => x !== next);
   }
-  for (const pattern of patterns.slice(core)) if (!items.some((i) => exercise(i.id).pattern === pattern)) add(pick(pattern));
   // Big lifts first: the exercise done first gains most strength.
   const small = (i) => Number(!BIG.includes(exercise(i.id).pattern));
   items.sort((i, j) => small(i) - small(j));
@@ -334,8 +349,12 @@ export function liftProgress(state, today) {
 
 /** Sets per muscle group in the coming seven days; a helping muscle counts half. */
 export function weeklySets(state, today) {
+  return setsPerMuscle(simulate(state, today, 7).slice(state.lifts.length).flatMap((l) => l.items));
+}
+
+function setsPerMuscle(items) {
   const total = {};
-  for (const item of simulate(state, today, 7).slice(state.lifts.length).flatMap((l) => l.items)) {
+  for (const item of items) {
     const x = exercise(item.id);
     for (const m of x.main) total[m] = (total[m] ?? 0) + item.sets;
     for (const m of x.help) total[m] = (total[m] ?? 0) + item.sets / 2;

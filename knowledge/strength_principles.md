@@ -43,7 +43,8 @@ and the Pelland preprints refused automated reading: check their numbers before 
 - Little time: pair exercises for opposite muscles; similar results in less time, but it feels harder (moderate). Used up to 45 minutes (30 for strength). [Zhang 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12011898/)
 - **Rule:** time per exercise = sets, rest and 3 minutes to walk over, set up and warm up (own estimate; Tim does about 6 exercises in 45–60 minutes with supersets). An hour holds about 5 exercises.
 - **Rule (Tim, trainer's experience, not research):** a full body day trains quads, hamstrings, chest and back. Leg curl days get two pulls (horizontal and vertical), so the back gets a bit more than the chest. Deadlift and RDL days get one pull, alternating, because the deadlift already loads the forearms. Supersets are not planned; the session only suggests one pair to save time.
-- **Rule:** full body days have one exercise per movement (one press, one row); similar exercises take turns (own choice, Tim).
+- **Rule:** full body days have one exercise per movement (one press, one row) (own choice, Tim).
+- **Rule:** one squat, one hinge and one core exercise per session; a second heavy leg lift adds more fatigue than growth (own choice).
 - **Rule:** full body days alternate: squat with leg curl, then deadlift with leg extension; never both heavy lifts on one day (own choice, approved by Tim; equal weekly sets give equal growth, see the first point).
 - Always include a leg press or squat pattern, a push and a pull. [Iversen 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772)
 
@@ -56,6 +57,8 @@ Tim's correction: someone's list of exercises is a menu, not a to-do list. The w
 - If arms are trained directly, overhead triceps work grew the triceps 1.4 times more than pushdowns. [Maeo 2023](https://pubmed.ncbi.nlm.nih.gov/35819335/)
 - Not used: two Barbalho studies on single-joint exercises (one retracted, one with an expression of concern).
 - No good research found on direct abdominal training next to compound lifts: abs stay an own choice (Tim).
+- **Rule:** fixed movements first (full body: squat or hinge, press, pull(s), leg curl or leg extension; upper: press and pull in both directions). Time left goes to the exercise that adds most sets to the muscle groups furthest below 10 sets this week; big groups and abs before arms and calves; ties go to compound lifts.
+- **Rule:** each movement keeps one exercise for a block of six weeks (block length is an own choice; research gives no number). With two options, the two kinds of day split them, and the next block swaps them. Other exercises in someone's list wait.
 
 ## 7. Together with running
 - Cardio does not hold back maximal strength or muscle size; explosive strength suffers when both are in one session (strong). [Schumann 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8891239/)
